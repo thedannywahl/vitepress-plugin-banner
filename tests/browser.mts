@@ -7,6 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 import { chromium } from "playwright";
+import type { Browser } from "playwright";
 
 const require = createRequire(import.meta.url);
 const cli = path.join(path.dirname(require.resolve("vitepress/package.json")), "bin/vitepress.js");
@@ -16,7 +17,9 @@ assert.equal(build.status, 0, "Fixture SSR build failed");
 const listener = createServer();
 listener.listen(0, "127.0.0.1");
 await once(listener, "listening");
-const { port } = listener.address();
+const address = listener.address();
+assert.ok(address !== null && typeof address !== "string", "Expected a TCP listener address");
+const { port } = address;
 listener.close();
 await once(listener, "close");
 const server = spawn(process.execPath, [
@@ -35,7 +38,7 @@ server.stdout.on("data", (chunk) => {
 server.stderr.on("data", (chunk) => {
   output += chunk;
 });
-let browser;
+let browser: Browser | undefined;
 try {
   const origin = `http://127.0.0.1:${port}/test`;
   let ready = false;
@@ -45,7 +48,14 @@ try {
       const response = await fetch(`${origin}/`);
       ready = response.ok;
     } catch (error) {
-      if (error.cause?.code !== "ECONNREFUSED") throw error;
+      if (
+        !(error instanceof Error) ||
+        !(error.cause instanceof Error) ||
+        !("code" in error.cause) ||
+        error.cause.code !== "ECONNREFUSED"
+      ) {
+        throw error;
+      }
     }
     if (ready) break;
     await delay(100);
@@ -55,7 +65,7 @@ try {
     process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   );
   const page = await browser.newPage();
-  const errors = [];
+  const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error" || message.text().includes("Hydration")) {
@@ -74,26 +84,26 @@ try {
       ["/bottom", "content-bottom"],
       ["/home-bottom", "content-bottom"],
       ["/fr/", "nav-bottom"],
-    ]) {
+    ] as const) {
       await page.goto(`${origin}${route}`);
       await page.waitForFunction(() =>
         document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
       );
       await page.evaluate(() => document.fonts.ready);
       const result = await page.evaluate(() => {
-        const banner = document.querySelector(".VPBanner > .content");
-        const nav = document.querySelector(".VPNavBar");
+        const banner = document.querySelector(".VPBanner > .content")!;
+        const nav = document.querySelector(".VPNavBar")!;
+        const layout = document.querySelector(".Layout")!;
+        const bannerPosition = layout.getAttribute("data-vp-banner-position")!;
         const rect = banner.getBoundingClientRect();
-        const wrapper = banner.parentElement;
+        const wrapper = banner.parentElement!;
         const wrapperRect = wrapper.getBoundingClientRect();
         return {
           count: document.querySelectorAll(".VPBanner").length,
           id: banner.getAttribute("data-banner-id"),
           iconFor: banner.querySelector(".icon svg")?.getAttribute("data-icon-for"),
-          position: document.querySelector(".Layout").getAttribute("data-vp-banner-position"),
-          positionClass: banner.classList.contains(
-            document.querySelector(".Layout").getAttribute("data-vp-banner-position"),
-          ),
+          position: bannerPosition,
+          positionClass: banner.classList.contains(bannerPosition),
           wrapper: wrapper.classList.contains("VPBanner"),
           wrapperPosition: getComputedStyle(wrapper).position,
           wrapperHeight: wrapperRect.height,
@@ -156,6 +166,7 @@ try {
       if (position.startsWith("nav-")) {
         assert.ok(result.navHost, "Navbar banners must be inside VPNav");
         if (width >= 960 && result.hasSidebar) {
+          assert.ok(result.sidebarRight !== undefined, "Expected sidebar");
           assert.ok(Math.abs(result.left - result.sidebarRight) < 1, JSON.stringify(result));
           assert.ok(Math.abs(result.right - width) < 1, JSON.stringify(result));
         } else {
@@ -164,7 +175,10 @@ try {
       }
       if (position === "page-bottom") {
         assert.ok(Math.abs(result.bottom - 900) < 1, JSON.stringify(result));
-        if (width >= 960) assert.ok(result.sidebarBottom <= result.top + 1, JSON.stringify(result));
+        if (width >= 960) {
+          assert.ok(result.sidebarBottom !== undefined, "Expected sidebar");
+          assert.ok(result.sidebarBottom <= result.top + 1, JSON.stringify(result));
+        }
         await page.locator("#last-content").scrollIntoViewIfNeeded();
         const lastBottom = await page
           .locator("#last-content")
@@ -219,12 +233,14 @@ try {
       `,
     });
     await page.waitForFunction(() => {
-      const wrapper = document.querySelector(".VPBanner");
+      const wrapper = document.querySelector(".VPBanner")!;
       const { height } = wrapper.getBoundingClientRect();
       // Computed CSS lengths include a unit; Number() would return NaN.
       /* oxlint-disable unicorn/prefer-number-coercion */
       const measured = Number.parseFloat(
-        document.querySelector(".Layout").style.getPropertyValue("--vp-banner-height"),
+        document
+          .querySelector<HTMLElement>(".Layout")!
+          .style.getPropertyValue("--vp-banner-height"),
       );
       /* oxlint-enable unicorn/prefer-number-coercion */
       return Math.abs(height - measured) < 1;
@@ -234,7 +250,7 @@ try {
       top: element.getBoundingClientRect().top,
       bottom: element.getBoundingClientRect().bottom,
       background: getComputedStyle(element).backgroundColor,
-      navTop: document.querySelector(".VPNavBar").getBoundingClientRect().top,
+      navTop: document.querySelector(".VPNavBar")!.getBoundingClientRect().top,
     }));
     assert.ok(styled.height >= originalHeight + 27, "Wrapper padding and border must be measured");
     assert.equal(styled.background, "rgb(20, 30, 40)");
@@ -246,7 +262,7 @@ try {
     ["/nav-top-home", true],
     ["/home-bottom", true],
     ["/guide", false],
-  ]) {
+  ] as const) {
     await page.goto(`${origin}${route}`);
     await page.waitForFunction(() =>
       document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
@@ -260,7 +276,7 @@ try {
     for (const dark of [false, true]) {
       const color = await page.evaluate((isDark) => {
         document.documentElement.classList.toggle("dark", isDark);
-        return getComputedStyle(document.querySelector(".VPBanner")).backgroundColor;
+        return getComputedStyle(document.querySelector(".VPBanner")!).backgroundColor;
       }, dark);
       assert.equal(
         color,
@@ -319,7 +335,7 @@ try {
   for (const [route, graded] of [
     ["/images", false],
     ["/fr/images", true],
-  ]) {
+  ] as const) {
     await page.goto(`${origin}${route}`);
     await page
       .locator(".VPBannerHost .VPBanner .icon .VPImage")
@@ -342,20 +358,20 @@ try {
       assert.equal(await visible.getAttribute("src"), `/test/icons/${dark ? "dark" : "light"}.svg`);
       assert.equal(await visible.getAttribute("alt"), "Release status");
       await page.waitForFunction(() =>
-        [...document.querySelectorAll(".VPBanner .icon img")].every(
+        [...document.querySelectorAll<HTMLImageElement>(".VPBanner .icon img")].every(
           (image) => image.complete && image.naturalWidth > 0,
         ),
       );
       const mismatches = await page.evaluate(() => {
-        const banner = document.querySelector(".VPBanner > .content");
+        const banner = document.querySelector(".VPBanner > .content")!;
         return ["warning", "caution"].filter((color) => {
           banner.classList.remove("warning", "caution");
           banner.classList.add(color);
-          const native = document.querySelector(`.custom-block.${color}`);
+          const native = document.querySelector(`.custom-block.${color}`)!;
           return (
             getComputedStyle(banner).backgroundColor !== getComputedStyle(native).backgroundColor ||
-            getComputedStyle(banner.querySelector(".label")).color !==
-              getComputedStyle(native.querySelector("a")).color
+            getComputedStyle(banner.querySelector(".label")!).color !==
+              getComputedStyle(native.querySelector("a")!).color
           );
         });
       });
@@ -372,12 +388,21 @@ try {
   // Playwright serializes this callback, so its contrast helpers must stay inside it.
   /* oxlint-disable eslint/max-lines-per-function */
   const contrastFailures = await page.evaluate(() => {
-    const banner = document.querySelector(".VPBanner > .content");
-    const failures = [];
-    function rgb(value) {
-      return value.match(/[\d.]+/gu).map(Number);
+    const banner = document.querySelector<HTMLElement>(".VPBanner > .content")!;
+    const failures: {
+      graded: boolean;
+      dark: boolean;
+      color: string;
+      variant: string;
+      selector: string;
+      ratio: number;
+    }[] = [];
+    function rgb(value: string): number[] {
+      const channels = value.match(/[\d.]+/gu);
+      if (!channels) throw new Error(`Invalid CSS color: ${value}`);
+      return channels.map(Number);
     }
-    function luminance(channels) {
+    function luminance(channels: number[]): number {
       return channels
         .slice(0, 3)
         .map((value) => {
@@ -386,14 +411,16 @@ try {
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
     }
-    function composite(front, back) {
+    function composite(front: number[], back: number[]): number[] {
       const alpha = front[3] ?? 1;
       return front.slice(0, 3).map((value, index) => value * alpha + back[index] * (1 - alpha));
     }
-    function checkVariant(graded, dark, color, variant) {
+    function checkVariant(graded: boolean, dark: boolean, color: string, variant: string): void {
       banner.className = `content ${color} ${variant}`;
       const ancestors = [];
-      for (let node = banner; node; node = node.parentElement) ancestors.unshift(node);
+      for (let node: HTMLElement | null = banner; node; node = node.parentElement) {
+        ancestors.unshift(node);
+      }
       let bg = [255, 255, 255];
       for (const node of ancestors) {
         bg = composite(rgb(getComputedStyle(node).backgroundColor), bg);
@@ -409,7 +436,7 @@ try {
       }
     }
     for (const graded of [false, true]) {
-      document.querySelector(".Layout").classList.toggle("vp-graded-containers", graded);
+      document.querySelector(".Layout")!.classList.toggle("vp-graded-containers", graded);
       for (const dark of [false, true]) {
         document.documentElement.classList.toggle("dark", dark);
         for (const color of [
@@ -434,8 +461,8 @@ try {
   /* oxlint-enable eslint/max-lines-per-function */
   assert.deepEqual(contrastFailures, [], "Default-palette text/link contrast must reach 4.5:1");
   const inverseColors = await page.evaluate(() => {
-    const wrapper = document.querySelector(".VPBanner");
-    const banner = wrapper.querySelector(".content");
+    const wrapper = document.querySelector<HTMLElement>(".VPBanner")!;
+    const banner = wrapper.querySelector<HTMLElement>(".content")!;
     banner.className = "content brand solid";
     return [false, true].map((dark) => {
       document.documentElement.classList.toggle("dark", dark);
@@ -443,7 +470,7 @@ try {
         "--vp-c-neutral-inverse",
         dark ? "rgb(11, 12, 13)" : "rgb(241, 242, 243)",
       );
-      const { color } = getComputedStyle(banner.querySelector(".message"));
+      const { color } = getComputedStyle(banner.querySelector(".message")!);
       wrapper.style.removeProperty("--vp-c-neutral-inverse");
       return color;
     });
@@ -466,11 +493,11 @@ try {
   for (const dark of [false, true]) {
     const colors = await page.evaluate((isDark) => {
       document.documentElement.classList.toggle("dark", isDark);
-      const banner = document.querySelector(".VPBanner > .content");
+      const banner = document.querySelector(".VPBanner > .content")!;
       return [
         getComputedStyle(banner).backgroundColor,
-        getComputedStyle(banner.querySelector(".message")).color,
-        getComputedStyle(banner.querySelector(".label")).color,
+        getComputedStyle(banner.querySelector(".message")!).color,
+        getComputedStyle(banner.querySelector(".label")!).color,
       ];
     }, dark);
     assert.deepEqual(
@@ -489,8 +516,8 @@ try {
     layout.style.setProperty("--vp-banner-height", "37px");
     layout.innerHTML = '<div class="VPBanner"><div class="content"><input></div></div>';
     document.body.append(layout);
-    const content = layout.querySelector(".content");
-    const target = content.querySelector("input");
+    const content = layout.querySelector(".content")!;
+    const target = content.querySelector("input")!;
     target.focus();
     const result = {
       blockPadding: getComputedStyle(content).paddingRight,

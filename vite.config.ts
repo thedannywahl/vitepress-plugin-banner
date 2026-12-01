@@ -7,7 +7,7 @@ export default defineConfig({
       build: "vp pack && vp exec tsc --noEmit",
       dev: "vp pack --watch",
       test: "vp test",
-      "test:browser": "vpx tests/browser.mjs",
+      "test:browser": "vpx tests/browser.mts",
       check: "vp check && vp run lint:json && vp run lint:markdown",
       "lint:json": 'vp exec eslint --config eslint.config.mjs --max-warnings 0 "**/*.{json,jsonc}"',
       "lint:markdown":
@@ -319,7 +319,7 @@ export default defineConfig({
       },
       {
         // Playwright callbacks run in the browser; its sequential checks use top-level await.
-        files: ["tests/browser.mjs"],
+        files: ["tests/browser.mts"],
         globals: { document: "readonly", window: "readonly", getComputedStyle: "readonly" },
         rules: {
           "eslint/max-depth": ["error", { max: 6 }],
