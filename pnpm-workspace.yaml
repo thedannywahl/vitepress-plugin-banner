@@ -1,7 +1,9 @@
 catalog:
   "@commitlint/cli": ^21.3.0
   "@commitlint/config-conventional": ^21.3.0
+  "@cssdoc/eslint-plugin": ^0.20.1
   "@e18e/eslint-plugin": ^0.8.1
+  "@eslint/css": ^2.0.1
   "@eslint/json": ^2.1.1
   "@eslint/markdown": ^9.0.0
   "@types/node": ^26.6.5

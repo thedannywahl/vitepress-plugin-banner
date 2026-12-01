@@ -8,15 +8,18 @@ export default defineConfig({
       dev: "vp pack --watch",
       test: "vp test",
       "test:browser": "vpx tests/browser.mts",
-      check: "vp check && vp run lint:json && vp run lint:markdown",
-      "lint:json": 'vp exec eslint --config eslint.config.mjs --max-warnings 0 "**/*.{json,jsonc}"',
+      check: "vp check && vp run lint:json && vp run lint:markdown && vp run lint:cssdoc",
+      "lint:cssdoc":
+        'vp exec eslint --flag unstable_native_nodejs_ts_config --config eslint.config.mts --max-warnings 0 "src/**/*.css"',
+      "lint:json":
+        'vp exec eslint --flag unstable_native_nodejs_ts_config --config eslint.config.mts --max-warnings 0 "**/*.{json,jsonc}"',
       "lint:markdown":
-        'vp exec eslint --config eslint.config.mjs --max-warnings 0 "**/*.md" && vp exec markdownlint-cli2 --config .markdownlint-cli2.jsonc',
+        'vp exec eslint --flag unstable_native_nodejs_ts_config --config eslint.config.mts --max-warnings 0 "**/*.md" && vp exec markdownlint-cli2 --config .markdownlint-cli2.jsonc',
     },
   },
   staged: {
     "*": [
-      "vp exec eslint --config eslint.config.mjs --max-warnings 0 --no-warn-ignored",
+      "vp exec eslint --flag unstable_native_nodejs_ts_config --config eslint.config.mts --max-warnings 0 --no-warn-ignored",
       "vp check --fix",
     ],
   },
@@ -353,7 +356,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: [".markdownlint-cli2.jsonc"],
+        files: [".markdownlint-cli2.jsonc", "cssdoc.jsonc"],
         options: { trailingComma: "none" },
       },
     ],

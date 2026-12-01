@@ -1,11 +1,14 @@
+import cssdoc from "@cssdoc/eslint-plugin";
+import css from "@eslint/css";
 import json from "@eslint/json";
 import markdown from "@eslint/markdown";
+import type { Linter } from "eslint";
 import { defineConfig } from "eslint/config";
 
 const jsonRules = {
   "json/no-duplicate-keys": "error",
   "json/no-unsafe-values": "error",
-};
+} satisfies Linter.RulesRecord;
 
 export default defineConfig([
   {
@@ -30,6 +33,25 @@ export default defineConfig([
     language: "json/jsonc",
     languageOptions: { allowTrailingCommas: true },
     rules: jsonRules,
+  },
+  {
+    files: ["**/*.css"],
+    plugins: {
+      css,
+      // The cssdoc plugin's published types do not match ESLint's plugin types.
+      // oxlint-disable-next-line typescript/ban-ts-comment
+      // @ts-expect-error Upstream plugin declaration is incompatible with ESLint.
+      cssdoc,
+    },
+    language: "css/css",
+    rules: {
+      ...css.configs.recommended.rules,
+      // VitePress and consumers define custom properties outside this stylesheet.
+      "css/no-invalid-properties": ["error", { allowUnknownVariables: true }],
+      // The plugin intentionally uses native CSS scoping.
+      "css/use-baseline": ["error", { allowAtRules: ["scope"] }],
+      "cssdoc/valid-doc-comments": "error",
+    },
   },
   {
     files: ["**/*.md"],

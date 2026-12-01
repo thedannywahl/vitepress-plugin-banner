@@ -1,3 +1,133 @@
+/* cssdoc-expect-error name-not-in-css - .message is a public DOM part without its own CSS rule. */
+/** @part .message — The main announcement message container.
+ * @component VPBanner
+ * @summary A theme-aware announcement banner for the VitePress default theme.
+ * @selector .VPBanner
+ * @element div
+ * @remarks The direct .content child carries one color, variant, and position class and
+ *   a data-banner-id attribute. The information and vendor colors render as .note and
+ *   .important, respectively. The wrapper uses the VitePress navigation background,
+ *   or its home-page counterpart on home layouts.
+ * @usage The banner layout loads its stylesheet automatically. Set the three public
+ *   --vp-banner-* overrides on .VPBanner or on .content[data-banner-id="release"].
+ *   Other --vp-banner-* properties are internal calculations and layout measurements,
+ *   not stable customization hooks.
+ * @a11y The default status role is a polite live region. An alert wraps only the label
+ *   and message; the icon and link remain outside it. A false role has no live region.
+ *   Ensure custom color overrides provide sufficient contrast.
+ * @compat Uses CSS @scope and :has(); placement and layout measurements use ResizeObserver.
+ * @wrapper .VPBannerHost — Optional host created after hydration for navbar positions and home content-bottom; adjusts for the sidebar on wide screens.
+ * @part .content — Direct child containing the banner content, appearance and position classes, and data-banner-id.
+ * @part .icon — Optional icon container; an empty container is hidden and nested images and SVGs are sized to 1em.
+ * @part .label — Optional bold label, followed by a colon.
+ * @part .link — Optional underlined link with a focus-visible outline.
+ * @slot icon — Optional Vue icon slot, or an image or icon from the banner configuration.
+ * @slot label — Label text from the banner configuration, not a Vue slot.
+ * @slot message — Message text from the banner configuration, not a Vue slot.
+ * @slot link — Link text from the banner configuration, not a Vue slot.
+ * @modifier .content.default default — Default palette; solid uses the theme's primary text color.
+ * @modifier .content.brand brand — VitePress brand palette.
+ * @modifier .content.tip tip — VitePress tip palette.
+ * @modifier .content.note note — VitePress note palette; also used for information.
+ * @modifier .content.success success — VitePress success palette.
+ * @modifier .content.important important — VitePress important palette; also used for vendor.
+ * @modifier .content.warning warning — VitePress warning palette.
+ * @modifier .content.danger danger — VitePress danger palette.
+ * @modifier .content.caution caution — VitePress caution palette.
+ * @modifier .content.soft soft — Soft palette background with a palette-colored label and link.
+ * @modifier .content.solid solid — Solid palette background with a theme-aware foreground.
+ * @modifier .content.page-top page-top — Fixed at the top of the viewport.
+ * @modifier .content.page-bottom page-bottom — Fixed at the bottom of the viewport, with space reserved below the page.
+ * @modifier .content.nav-top nav-top — @interaction Placed immediately above the navbar.
+ * @modifier .content.nav-bottom nav-bottom — @interaction Placed immediately below the navbar.
+ * @modifier .content.content-top content-top — Placed before page content with trailing spacing.
+ * @modifier .content.content-bottom content-bottom — Placed after page content with leading spacing.
+ * @tokens --vp-banner-background — Public override for the content background; falls back to the selected palette.
+ * @tokens --vp-banner-text — Public override for the content foreground; falls back to the selected variant.
+ * @tokens --vp-banner-label — Public override for the label and link color; falls back to the selected variant.
+ * @tokens --vp-banner-bg — Internal calculated content background.
+ * @tokens --vp-banner-fg — Internal calculated content foreground.
+ * @tokens --vp-banner-accent — Internal calculated label and link color.
+ * @tokens --vp-banner-color — Internal selected semantic palette color.
+ * @tokens --vp-banner-height — Internal measured banner height used for page-bottom layout offsets.
+ * @tokens --vp-banner-nav-height — Internal original navbar height used when a banner is next to the navbar.
+ * @tokens --vp-c-default-1 — VitePress default solid palette color.
+ * @tokens --vp-c-default-soft — VitePress default soft palette background.
+ * @tokens --vp-c-brand-1 — VitePress brand solid palette color.
+ * @tokens --vp-c-brand-soft — VitePress brand soft palette background.
+ * @tokens --vp-c-tip-1 — VitePress tip solid palette color.
+ * @tokens --vp-c-tip-soft — VitePress tip soft palette background.
+ * @tokens --vp-c-note-1 — VitePress note solid palette color.
+ * @tokens --vp-c-note-soft — VitePress note soft palette background.
+ * @tokens --vp-c-success-1 — VitePress success solid palette color.
+ * @tokens --vp-c-success-soft — VitePress success soft palette background.
+ * @tokens --vp-c-important-1 — VitePress important solid palette color.
+ * @tokens --vp-c-important-soft — VitePress important soft palette background.
+ * @tokens --vp-c-warning-1 — VitePress warning solid palette color.
+ * @tokens --vp-c-warning-soft — VitePress warning soft palette background.
+ * @tokens --vp-c-danger-1 — VitePress danger solid palette color.
+ * @tokens --vp-c-danger-soft — VitePress danger soft palette background.
+ * @tokens --vp-c-caution-1 — VitePress caution solid palette color.
+ * @tokens --vp-c-caution-soft — VitePress caution soft palette background.
+ * @tokens --vp-c-text-1 — VitePress primary text color and default foreground.
+ * @tokens --vp-c-neutral-inverse — VitePress foreground for solid semantic colors.
+ * @tokens --vp-c-divider — VitePress banner border color.
+ * @tokens --vp-nav-bg-color — VitePress navigation background for the outer wrapper.
+ * @tokens --vp-nav-home-bg-color — VitePress home navigation background for the outer wrapper.
+ * @tokens --vp-sidebar-width — VitePress sidebar width used to align the optional navbar host.
+ * @tokens --vp-layout-max-width — VitePress maximum layout width used to align the host on wide screens.
+ * @tokens --vp-z-index-nav — VitePress navbar stacking level; fixed banners sit one level above it.
+ * @example
+ * ```css
+ * .VPBanner > .content[data-banner-id="release"] {
+ *   --vp-banner-background: var(--vp-c-brand-soft);
+ *   --vp-banner-text: var(--vp-c-text-1);
+ *   --vp-banner-label: var(--vp-c-brand-1);
+ * }
+ * ```
+ * @example
+ * ```html
+ * <div class="VPBanner">
+ *   <div class="content brand soft content-top" role="status" data-banner-id="release">
+ *     <strong class="label">News: </strong>
+ *     <span class="message">A new release is available.</span>
+ *     <a class="link" href="/releases">Read more</a>
+ *   </div>
+ * </div>
+ * ```
+ * @structure
+ * .VPBannerHost:optional {
+ *   .VPBanner {
+ *     .content {
+ *       .icon:optional {
+ *         slot[name="icon"] {}
+ *       }
+ *       @variant alert {
+ *         span[role="alert"] {
+ *           .label:optional {
+ *             slot[name="label"] {}
+ *           }
+ *           .message {
+ *             slot[name="message"] {}
+ *           }
+ *         }
+ *       }
+ *       @variant standard {
+ *         .label:optional {
+ *           slot[name="label"] {}
+ *         }
+ *         .message {
+ *           slot[name="message"] {}
+ *         }
+ *       }
+ *       .link:optional {
+ *         slot[name="link"] {}
+ *       }
+ *     }
+ *   }
+ * }
+ */
+
 .VPBannerHost {
   pointer-events: auto;
 

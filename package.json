@@ -26,7 +26,9 @@
   "devDependencies": {
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "@cssdoc/eslint-plugin": "catalog:",
     "@e18e/eslint-plugin": "catalog:",
+    "@eslint/css": "catalog:",
     "@eslint/json": "catalog:",
     "@eslint/markdown": "catalog:",
     "@types/node": "catalog:",

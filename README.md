@@ -298,7 +298,8 @@ An icon override replaces the entire icon configuration.
 ## Contributing
 
 Contributions are welcome, this package leverages [vite+](https://viteplus.dev/),
-you'll need the binary installed to build and test.
+you'll need the binary installed to build and test. Use Node.js 22.22.1 or later
+in the 22.x line, or 24.11.0 or later, for Vite+ hooks and native TypeScript config loading.
 
 ```sh
 vp install
@@ -309,6 +310,7 @@ vpr test:browser
 ```
 
 - `vpr check` runs formatting, linting, and type checking.
+- `vpr lint:cssdoc` checks CSS and cssdoc comments with ESLint.
 - `vp test` and `vpr test:browser` run vitest and playwright tests on the banner.
 - The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
   for example `feat: add banner` or `fix(icon): handle paths`.
