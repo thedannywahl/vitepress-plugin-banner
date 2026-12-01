@@ -1,8 +1,10 @@
 # vitepress-plugin-banner
 
-Localized announcement banners for the **VitePress 2 default theme**. Configure
+Accessible, localized announcement banners for the **VitePress 2 default theme**. Configure
 ordered rules for home, documentation, and plain pages, or override an individual
-page via frontmatter. No versioning dependency, raw HTML, dismissal, or browser storage.
+page via frontmatter.
+
+![An example vitepress banner underneath the navbar](screenshot.png)
 
 Customize with six layout positions, a variety of colors, and configurable icons, labels, and links.
 
@@ -237,9 +239,6 @@ Test important announcements with the assistive technologies your site supports.
 - `content-top`: before the page's main content.
 - `content-bottom`: after the page's main content.
 
-`page-top` replaces `above-nav`, and `nav-bottom` replaces `below-nav`; the old
-position names aren't supported.
-
 ResizeObserver tracks the wrapper's height, including consumer padding and borders,
 wrapped copy, and translations. Offsets and observers are removed when a banner disappears.
 Page-edge banners use `layout-top` or `layout-bottom`; content banners use home/doc/page slots.
@@ -327,8 +326,7 @@ html.dark .VPBanner > .content[data-banner-id="release-news"] {
 
 `.VPBanner` wraps `.content` at every position. The content has simple color,
 variant, and position classes, so selectors such as `.VPBanner > .content.page-top` work.
-Children use `.icon`, `.label`, `.message`, and `.link`. There are no BEM
-element/modifier classes.
+Children use `.icon`, `.label`, `.message`, and `.link`.
 The wrapper uses `--vp-nav-home-bg-color` on home layouts and `--vp-nav-bg-color`
 on other layouts.
 
