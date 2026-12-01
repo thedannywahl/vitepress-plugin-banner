@@ -1,3 +1,21 @@
+.VPBannerHost {
+  pointer-events: auto;
+
+  @media (min-width: 60rem) {
+    .VPNavBar.has-sidebar + &,
+    &:has(+ .VPNavBar.has-sidebar) {
+      margin-inline-start: var(--vp-sidebar-width);
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .VPNavBar.has-sidebar + &,
+    &:has(+ .VPNavBar.has-sidebar) {
+      margin-inline-start: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+    }
+  }
+}
+
 @scope (.VPBanner) {
   :scope {
     background-color: var(--vp-nav-bg-color);
@@ -43,8 +61,7 @@
     pointer-events: auto;
     overflow-wrap: anywhere;
 
-    .label,
-    .link {
+    :is(.label, .link) {
       color: var(--vp-banner-label, var(--vp-banner-accent));
       font-weight: 700;
     }
@@ -80,42 +97,52 @@
       --vp-banner-color: var(--vp-c-brand-1);
       --vp-banner-bg: var(--vp-c-brand-soft);
     }
+
     &.tip {
       --vp-banner-color: var(--vp-c-tip-1);
       --vp-banner-bg: var(--vp-c-tip-soft);
     }
+
     &.note {
       --vp-banner-color: var(--vp-c-note-1);
       --vp-banner-bg: var(--vp-c-note-soft);
     }
+
     &.success {
       --vp-banner-color: var(--vp-c-success-1);
       --vp-banner-bg: var(--vp-c-success-soft);
     }
+
     &.important {
       --vp-banner-color: var(--vp-c-important-1);
       --vp-banner-bg: var(--vp-c-important-soft);
     }
+
     &.warning {
       --vp-banner-color: var(--vp-c-warning-1);
       --vp-banner-bg: var(--vp-c-warning-soft);
     }
+
     &.danger {
       --vp-banner-color: var(--vp-c-danger-1);
       --vp-banner-bg: var(--vp-c-danger-soft);
     }
+
     &.caution {
       --vp-banner-color: var(--vp-c-caution-1);
       --vp-banner-bg: var(--vp-c-caution-soft);
     }
+
     &.soft {
       --vp-banner-accent: var(--vp-banner-color, var(--vp-c-text-1));
     }
+
     &.solid {
       --vp-banner-bg: var(--vp-banner-color, var(--vp-c-default-1));
       --vp-banner-fg: var(--vp-c-neutral-inverse);
       --vp-banner-accent: var(--vp-banner-fg);
     }
+
     &.default.solid {
       --vp-banner-fg: var(--vp-c-text-1);
     }
@@ -150,24 +177,6 @@
   &[data-vp-banner-position="nav-bottom"] {
     .VPNavBar {
       --vp-nav-height: var(--vp-banner-nav-height);
-    }
-  }
-}
-
-.VPBannerHost {
-  pointer-events: auto;
-
-  @media (min-width: 60rem) {
-    .VPNavBar.has-sidebar + &,
-    &:has(+ .VPNavBar.has-sidebar) {
-      margin-inline-start: var(--vp-sidebar-width);
-    }
-  }
-
-  @media (min-width: 90rem) {
-    .VPNavBar.has-sidebar + &,
-    &:has(+ .VPNavBar.has-sidebar) {
-      margin-inline-start: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
     }
   }
 }
