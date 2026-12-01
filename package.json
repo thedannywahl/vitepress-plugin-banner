@@ -31,26 +31,26 @@
     "prepare": "vp config"
   },
   "devDependencies": {
-    "@e18e/eslint-plugin": "^0.8.1",
-    "@eslint/json": "^2.1.1",
-    "@eslint/markdown": "^9.0.0",
-    "@types/node": "^26.6.5",
-    "@vue/test-utils": "^2.6.0",
-    "eslint": "^10.16.0",
-    "eslint-plugin-regexp": "^3.3.3",
-    "eslint-plugin-tsdoc": "^0.5.4",
-    "eslint-plugin-tsdoc-require-2": "^1.2.7",
-    "happy-dom": "^21.0.4",
-    "markdownlint-cli2": "^0.24.2",
-    "playwright": "^1.58.2",
-    "typescript": "^6.0.3",
+    "@e18e/eslint-plugin": "catalog:",
+    "@eslint/json": "catalog:",
+    "@eslint/markdown": "catalog:",
+    "@types/node": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-regexp": "catalog:",
+    "eslint-plugin-tsdoc": "catalog:",
+    "eslint-plugin-tsdoc-require-2": "catalog:",
+    "happy-dom": "catalog:",
+    "markdownlint-cli2": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
     "vite-plus": "catalog:",
-    "vitepress": "2.0.0-alpha.21",
-    "vue": "^3.5.45"
+    "vitepress": "catalog:",
+    "vue": "catalog:"
   },
   "peerDependencies": {
-    "vitepress": "^2.0.0-alpha.21",
-    "vue": "^3.5.0"
+    "vitepress": "catalog:peer",
+    "vue": "catalog:peer"
   },
   "devEngines": {
     "packageManager": {

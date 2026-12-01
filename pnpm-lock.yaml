@@ -183,9 +183,54 @@ settings:
 
 catalogs:
   default:
+    '@e18e/eslint-plugin':
+      specifier: ^0.8.1
+      version: 0.8.1
+    '@eslint/json':
+      specifier: ^2.1.1
+      version: 2.1.1
+    '@eslint/markdown':
+      specifier: ^9.0.0
+      version: 9.0.0
+    '@types/node':
+      specifier: ^26.6.5
+      version: 26.6.11
+    '@vue/test-utils':
+      specifier: ^2.6.0
+      version: 2.6.0
+    eslint:
+      specifier: ^10.16.0
+      version: 10.16.0
+    eslint-plugin-regexp:
+      specifier: ^3.3.3
+      version: 3.3.3
+    eslint-plugin-tsdoc:
+      specifier: ^0.5.4
+      version: 0.5.4
+    eslint-plugin-tsdoc-require-2:
+      specifier: ^1.2.7
+      version: 1.2.7
+    happy-dom:
+      specifier: ^21.0.4
+      version: 21.0.4
+    markdownlint-cli2:
+      specifier: ^0.24.2
+      version: 0.24.2
+    playwright:
+      specifier: ^1.58.2
+      version: 1.65.1
+    typescript:
+      specifier: ^6.0.3
+      version: 6.0.3
     vite-plus:
       specifier: 1.8.0
       version: 1.8.0
+    vitepress:
+      specifier: 2.0.0-alpha.21
+      version: 2.0.0-alpha.21
+    vue:
+      specifier: ^3.5.45
+      version: 3.5.46
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
@@ -195,52 +240,52 @@ importers:
   .:
     devDependencies:
       '@e18e/eslint-plugin':
-        specifier: ^0.8.1
+        specifier: 'catalog:'
         version: 0.8.1(eslint@10.16.0)(oxlint@1.94.0(vite-plus@1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(happy-dom@21.0.4)(playwright@1.65.1)(typescript@6.0.3)))
       '@eslint/json':
-        specifier: ^2.1.1
+        specifier: 'catalog:'
         version: 2.1.1
       '@eslint/markdown':
-        specifier: ^9.0.0
+        specifier: 'catalog:'
         version: 9.0.0
       '@types/node':
-        specifier: ^26.6.5
+        specifier: 'catalog:'
         version: 26.6.11
       '@vue/test-utils':
-        specifier: ^2.6.0
+        specifier: 'catalog:'
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@6.0.3))
       eslint:
-        specifier: ^10.16.0
+        specifier: 'catalog:'
         version: 10.16.0
       eslint-plugin-regexp:
-        specifier: ^3.3.3
+        specifier: 'catalog:'
         version: 3.3.3(eslint@10.16.0)
       eslint-plugin-tsdoc:
-        specifier: ^0.5.4
+        specifier: 'catalog:'
         version: 0.5.4(eslint@10.16.0)(typescript@6.0.3)
       eslint-plugin-tsdoc-require-2:
-        specifier: ^1.2.7
+        specifier: 'catalog:'
         version: 1.2.7(@typescript-eslint/parser@8.74.0(eslint@10.16.0)(typescript@6.0.3))(eslint@10.16.0)(typescript@6.0.3)
       happy-dom:
-        specifier: ^21.0.4
+        specifier: 'catalog:'
         version: 21.0.4
       markdownlint-cli2:
-        specifier: ^0.24.2
+        specifier: 'catalog:'
         version: 0.24.2
       playwright:
-        specifier: ^1.58.2
+        specifier: 'catalog:'
         version: 1.65.1
       typescript:
-        specifier: ^6.0.3
+        specifier: 'catalog:'
         version: 6.0.3
       vite-plus:
         specifier: 'catalog:'
         version: 1.8.0(@types/node@26.6.11)(@vitest/ui@5.1.1)(happy-dom@21.0.4)(playwright@1.65.1)(typescript@6.0.3)
       vitepress:
-        specifier: 2.0.0-alpha.21
+        specifier: 'catalog:'
         version: 2.0.0-alpha.21(@types/node@26.6.11)(postcss@8.5.34)(typescript@6.0.3)
       vue:
-        specifier: ^3.5.45
+        specifier: 'catalog:'
         version: 3.5.46(typescript@6.0.3)
 
 packages:
