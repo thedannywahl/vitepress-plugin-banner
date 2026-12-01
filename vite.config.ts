@@ -1,6 +1,19 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  run: {
+    cache: false,
+    tasks: {
+      build: "vp pack && vp exec tsc --noEmit",
+      dev: "vp pack --watch",
+      test: "vp test",
+      "test:browser": "vpx tests/browser.mjs",
+      check: "vp check && vp run lint:json && vp run lint:markdown",
+      "lint:json": 'vp exec eslint --config eslint.config.mjs --max-warnings 0 "**/*.{json,jsonc}"',
+      "lint:markdown":
+        'vp exec eslint --config eslint.config.mjs --max-warnings 0 "**/*.md" && vp exec markdownlint-cli2 --config .markdownlint-cli2.jsonc',
+    },
+  },
   staged: {
     "*": [
       "vp exec eslint --config eslint.config.mjs --max-warnings 0 --no-warn-ignored",

@@ -380,6 +380,8 @@ positions/locales/navigation/contrast, and shuts down its server and browser.
 also runs the JSON/JSONC and Markdown gates; run them individually with
 `vp run lint:json` and `vp run lint:markdown`. The staged hook checks JSON and
 Markdown before formatting and runs `vp check --fix` on staged files.
+Development commands are Vite tasks in `vite.config.ts`; package-manager
+`prepare` and `prepublishOnly` lifecycle hooks remain in `package.json`.
 
 cssdoc consumes this checkout through a local catalog entry. Build here first,
 then run `vp install` in cssdoc to refresh its `file:` dependency before its tests
