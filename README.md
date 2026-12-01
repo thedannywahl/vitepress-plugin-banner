@@ -54,79 +54,8 @@ export default {
 };
 ```
 
-Keep existing `enhanceApp` registrations. To supply layout slots, wrap
+This integration wraps the default theme, to use with a custom theme you need to supply the layout slots by wrapping
 `banner.Layout` in your own layout component; its existing slots are forwarded.
-This integration wraps the default theme, not arbitrary third-party themes.
-`banner` is the package's only runtime export. Import it from the package root in
-both config and theme code; there are no public subpaths or separate CSS imports.
-The layout and its styles load lazily, keeping the config import safe in Node.
-
-## Icons
-
-Set `icon` on a rule or page override to a VitePress icon name or an image path:
-
-```ts
-icon: "simple-icons:github"; // VitePress icon collection and name
-icon: "/icons/notice.svg"; // image path
-```
-
-Named icons render with VitePress's `VPIcon` and are decorative. Additional
-Iconify collections must be installed as `@iconify-json/<collection>` in your
-project. For theme-aware images or accessible image text, use VitePress's native
-`DefaultTheme.ThemeableImage` format:
-
-```ts
-{
-  id: "release-news",
-  message: "Our new release is ready.",
-  icon: {
-    light: "/icons/notice-light.svg",
-    dark: "/icons/notice-dark.svg",
-    alt: "Release status",
-  },
-}
-```
-
-For one image in both modes, use `icon: "/icons/notice.svg"` or
-`icon: { src: "/icons/notice.svg", alt: "Release status" }`.
-
-Images render with VitePress's public `VPImage`, including base-path handling and
-native CSS-based light/dark switching. Image paths may be relative or HTTP(S)
-URLs; executable/data schemes, protocol-relative URLs, and unescaped whitespace
-aren't accepted. Omit `alt` or set it to `""` for a decorative image. Set
-`icon: false` in frontmatter to disable an inherited icon.
-An icon override replaces the entire icon configuration.
-
-Precedence is **icon slot, configured icon, no icon**. A supplied slot overrides
-the configured icon even when it renders nothing.
-
-### Optional icon slot
-
-Provide an `icon` slot on `banner.Layout` to render an icon before the label and
-message. The scoped slot receives the resolved `banner`, so you can select an icon
-by rule ID, color, or other banner settings:
-
-```vue
-<script setup lang="ts">
-import { banner } from "vitepress-plugin-banner";
-</script>
-
-<template>
-  <banner.Layout>
-    <template #icon="{ banner: notice }">
-      <svg v-if="notice.color === 'warning'" viewBox="0 0 16 16" aria-hidden="true">
-        <path fill="currentColor" d="M8 1 16 15H0Z" />
-      </svg>
-    </template>
-  </banner.Layout>
-</template>
-```
-
-No slot or configured image means no icon or extra spacing. Icons inherit the text color and default
-to `1em` sizing; customize them with `.VPBanner .icon`. Mark decorative icons
-`aria-hidden="true"`; provide an accessible label if an icon conveys information
-not already present in the banner text. Keep slot content in theme components,
-not serialized site configuration.
 
 ## Rules and precedence
 
@@ -330,59 +259,56 @@ Children use `.icon`, `.label`, `.message`, and `.link`.
 The wrapper uses `--vp-nav-home-bg-color` on home layouts and `--vp-nav-bg-color`
 on other layouts.
 
-## Consumer-specific resolution
+## Icons
 
-Keep functions in client theme code, not serializable `themeConfig`. Pass a
-`resolveRule` prop to `banner.Layout`:
+Set `icon` on a rule or page override to a VitePress icon name or an image path:
 
 ```ts
-import { banner, type ResolveBannerRule } from "vitepress-plugin-banner";
-import { h } from "vue";
-
-const resolveRule: ResolveBannerRule = (rule, context) => {
-  if (rule.id === "preview" && !context.path.startsWith("/preview/")) return false;
-  return { ...rule };
-};
-
-const Layout = () => h(banner.Layout, { resolveRule });
+icon: "simple-icons:github"; // VitePress icon collection and name
+icon: "/icons/notice.svg"; // image path
 ```
 
-The resolver receives each enabled candidate and `{ page, theme, site, locale,
-path, layout }`. Return a copied/updated rule or `false`. Its reactive inputs
-update selection and links. Normal filters still apply afterward.
+Named icons render with VitePress's `VPIcon` and are decorative. Additional
+Iconify collections must be installed as `@iconify-json/<collection>` in your
+project. For theme-aware images or accessible image text, use VitePress's native
+`DefaultTheme.ThemeableImage` format:
 
-Use this hook for release channels, same-page version links, or other consumer
-policy; none of those concepts are built in. `config` can override the locale
-configuration for a particular layout instance. `layout` can map a custom layout
-to `"home"`, `"doc"`, or `"page"` for both matching and default-theme rendering.
+```ts
+{
+  id: "release-news",
+  message: "Our new release is ready.",
+  icon: {
+    light: "/icons/notice-light.svg",
+    dark: "/icons/notice-dark.svg",
+    alt: "Release status",
+  },
+}
+```
 
-Configuration/context types are available as type-only exports from the same
-root. Rendering and resolution helpers are internal, not public entry points.
+For one image in both modes, use `icon: "/icons/notice.svg"` or
+`icon: { src: "/icons/notice.svg", alt: "Release status" }`.
 
-## Development
+Images render with VitePress's public `VPImage`, including base-path handling and
+native CSS-based light/dark switching. Image paths may be relative or HTTP(S)
+URLs; executable/data schemes, protocol-relative URLs, and unescaped whitespace
+aren't accepted. Omit `alt` or set it to `""` for a decorative image. Set
+`icon: false` in frontmatter to disable an inherited icon.
+An icon override replaces the entire icon configuration.
+
+## Contributing
+
+Contributions are welcome, this package leverages [vite+](https://viteplus.dev/),
+you'll need the binary installed to build and test.
 
 ```sh
 vp install
-vp run build       # ESM, declarations, CSS, and TypeScript 6 check
-vp run check       # Formatting, type-aware lint, type checking, JSON, and Markdown
+vpr build
+vpr check
 vp test
-vp exec playwright install chromium
-vp run test:browser
+vpr test:browser
 ```
 
-Alternatively, set `CHROME_PATH` to an existing Chrome executable for browser
-tests. The browser test builds and serves a real VitePress fixture, verifies
-positions/locales/navigation/contrast, and shuts down its server and browser.
-
-`vp check` runs formatting, Oxlint, and type checking. The full `vp run check`
-also runs the JSON/JSONC and Markdown gates; run them individually with
-`vp run lint:json` and `vp run lint:markdown`. The staged hook checks JSON and
-Markdown before formatting and runs `vp check --fix` on staged files.
-Development commands are Vite tasks in `vite.config.ts`; package-manager
-`prepare` and `prepublishOnly` lifecycle hooks remain in `package.json`.
-The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
-for example `feat: add banner` or `fix(icon): handle paths`.
-
-cssdoc consumes this checkout through a local catalog entry. Build here first,
-then run `vp install` in cssdoc to refresh its `file:` dependency before its tests
-or docs build. Rebuilding this directory alone doesn't refresh installed copies.
+- `vpr check` runs formatting, linting, and type checking.
+- `vp test` and `vpr test:browser` run vitest and playwright tests on the banner.
+- The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
+  for example `feat: add banner` or `fix(icon): handle paths`.
