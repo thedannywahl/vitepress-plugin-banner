@@ -1,0 +1,5 @@
+---
+banner: false
+---
+
+# No banner

@@ -1,0 +1,12 @@
+{
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/dist/**", "**/.vitepress/cache/**"],
+  "config": {
+    "default": false,
+    "MD038": "warning",
+    "MD039": "warning",
+    "MD041": { "severity": "warning", "allow_preamble": true, "front_matter_title": "" },
+    "MD046": { "severity": "warning", "style": "consistent" },
+    "MD059": "warning"
+  }
+}

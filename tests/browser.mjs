@@ -1,0 +1,520 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { createRequire } from "node:module";
+import { createServer } from "node:net";
+import path from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+
+import { chromium } from "playwright";
+
+const require = createRequire(import.meta.url);
+const cli = path.join(path.dirname(require.resolve("vitepress/package.json")), "bin/vitepress.js");
+const site = new URL("fixtures/site", import.meta.url).pathname;
+const build = spawnSync(process.execPath, [cli, "build", site], { stdio: "inherit" });
+assert.equal(build.status, 0, "Fixture SSR build failed");
+const listener = createServer();
+listener.listen(0, "127.0.0.1");
+await once(listener, "listening");
+const { port } = listener.address();
+listener.close();
+await once(listener, "close");
+const server = spawn(process.execPath, [
+  cli,
+  "preview",
+  site,
+  "--host",
+  "127.0.0.1",
+  "--port",
+  String(port),
+]);
+let output = "";
+server.stdout.on("data", (chunk) => {
+  output += chunk;
+});
+server.stderr.on("data", (chunk) => {
+  output += chunk;
+});
+let browser;
+try {
+  const origin = `http://127.0.0.1:${port}/test`;
+  let ready = false;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    if (server.exitCode !== null) throw new Error(output);
+    try {
+      const response = await fetch(`${origin}/`);
+      ready = response.ok;
+    } catch (error) {
+      if (error.cause?.code !== "ECONNREFUSED") throw error;
+    }
+    if (ready) break;
+    await delay(100);
+  }
+  assert.ok(ready, `Preview failed to start: ${output}`);
+  browser = await chromium.launch(
+    process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
+  );
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.text().includes("Hydration")) {
+      errors.push(message.text());
+    }
+  });
+  for (const width of [390, 1200, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [route, position] of [
+      ["/", "page-top"],
+      ["/guide", "nav-bottom"],
+      ["/nav-top", "nav-top"],
+      ["/nav-top-home", "nav-top"],
+      ["/page-bottom", "page-bottom"],
+      ["/page", "content-top"],
+      ["/bottom", "content-bottom"],
+      ["/home-bottom", "content-bottom"],
+      ["/fr/", "nav-bottom"],
+    ]) {
+      await page.goto(`${origin}${route}`);
+      await page.waitForFunction(() =>
+        document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
+      );
+      await page.evaluate(() => document.fonts.ready);
+      const result = await page.evaluate(() => {
+        const banner = document.querySelector(".VPBanner > .content");
+        const nav = document.querySelector(".VPNavBar");
+        const rect = banner.getBoundingClientRect();
+        const wrapper = banner.parentElement;
+        const wrapperRect = wrapper.getBoundingClientRect();
+        return {
+          count: document.querySelectorAll(".VPBanner").length,
+          id: banner.getAttribute("data-banner-id"),
+          iconFor: banner.querySelector(".icon svg")?.getAttribute("data-icon-for"),
+          position: document.querySelector(".Layout").getAttribute("data-vp-banner-position"),
+          positionClass: banner.classList.contains(
+            document.querySelector(".Layout").getAttribute("data-vp-banner-position"),
+          ),
+          wrapper: wrapper.classList.contains("VPBanner"),
+          wrapperPosition: getComputedStyle(wrapper).position,
+          wrapperHeight: wrapperRect.height,
+          wrapperTop: wrapperRect.top,
+          wrapperBottom: wrapperRect.bottom,
+          top: rect.top,
+          bottom: rect.bottom,
+          height: rect.height,
+          left: rect.left,
+          right: rect.right,
+          navHost: banner.closest(".VPBannerHost")?.parentElement?.classList.contains("VPNav"),
+          sidebarRight: document.querySelector(".VPSidebar")?.getBoundingClientRect().right,
+          sidebarBottom: document.querySelector(".VPSidebar")?.getBoundingClientRect().bottom,
+          hasSidebar: nav.classList.contains("has-sidebar"),
+          navTop: nav.getBoundingClientRect().top,
+          navBottom: nav.getBoundingClientRect().bottom,
+          inContent: Boolean(banner.closest("#VPContent")),
+          href: banner.querySelector("a")?.getAttribute("href"),
+          afterHome: banner
+            .closest(".VPBannerHost")
+            ?.previousElementSibling?.classList.contains("VPHome"),
+        };
+      });
+      assert.equal(result.count, 1, `${width} ${route}: duplicate banner`);
+      assert.equal(
+        result.iconFor,
+        result.id,
+        `${width} ${route}: scoped icon must reach the banner`,
+      );
+      assert.equal(result.position, position);
+      assert.ok(result.positionClass, `${width} ${route}: missing position class`);
+      assert.ok(result.wrapper, `${width} ${route}: missing banner wrapper`);
+      if (position === "page-top" || position === "page-bottom") {
+        assert.equal(result.wrapperPosition, "fixed");
+        assert.ok(result.wrapperHeight > 0, "Fixed wrapper must contain the banner");
+        assert.ok(Math.abs(result.wrapperTop - result.top) < 1, JSON.stringify(result));
+        assert.ok(Math.abs(result.wrapperBottom - result.bottom) < 1, JSON.stringify(result));
+      }
+      if (route === "/page") {
+        assert.equal(await page.locator('.VPBanner [role="alert"]').count(), 1);
+        assert.equal(await page.locator('.VPBanner [role="alert"] a').count(), 0);
+        assert.equal(await page.locator(".VPBanner a").count(), 1);
+        assert.equal(await page.locator(".VPBanner a").getAttribute("href"), "/test/guide");
+        assert.equal(await page.locator(".VPBanner a").getAttribute("target"), "_blank");
+        assert.equal(await page.locator(".VPBanner a").getAttribute("rel"), "noreferrer");
+      } else if (route === "/bottom") {
+        assert.equal(await page.locator(".VPBanner [role], .VPBanner[role]").count(), 0);
+      } else {
+        assert.equal(await page.locator('.VPBanner > .content[role="status"]').count(), 1);
+      }
+      if (position === "page-top") {
+        assert.ok(result.navTop >= result.bottom - 1, JSON.stringify(result));
+      }
+      if (position === "nav-top") {
+        assert.ok(Math.abs(result.bottom - result.navTop) < 1, JSON.stringify(result));
+      }
+      if (position === "nav-bottom") {
+        assert.ok(Math.abs(result.top - result.navBottom) < 1, JSON.stringify(result));
+      }
+      if (position.startsWith("nav-")) {
+        assert.ok(result.navHost, "Navbar banners must be inside VPNav");
+        if (width >= 960 && result.hasSidebar) {
+          assert.ok(Math.abs(result.left - result.sidebarRight) < 1, JSON.stringify(result));
+          assert.ok(Math.abs(result.right - width) < 1, JSON.stringify(result));
+        } else {
+          assert.ok(Math.abs(result.left) < 1, JSON.stringify(result));
+        }
+      }
+      if (position === "page-bottom") {
+        assert.ok(Math.abs(result.bottom - 900) < 1, JSON.stringify(result));
+        if (width >= 960) assert.ok(result.sidebarBottom <= result.top + 1, JSON.stringify(result));
+        await page.locator("#last-content").scrollIntoViewIfNeeded();
+        const lastBottom = await page
+          .locator("#last-content")
+          .evaluate((el) => el.getBoundingClientRect().bottom);
+        assert.ok(lastBottom <= result.top + 1, "Page-bottom must not cover the last content");
+        await page.evaluate(() => {
+          window.scrollTo(0, document.documentElement.scrollHeight);
+        });
+        const layoutBottom = await page
+          .locator(".Layout")
+          .evaluate((el) => el.getBoundingClientRect().bottom);
+        assert.ok(layoutBottom >= result.bottom - 1, "Page-bottom must reserve scrollable space");
+      }
+      if (position.startsWith("content-")) assert.ok(result.inContent);
+      if (route === "/guide") {
+        assert.equal(result.id, "notice", "Exact paths must match without the deployment base");
+        assert.equal(result.href, "/test/guide");
+        assert.equal(
+          await page.locator(".VPBanner .icon img").count(),
+          0,
+          "Icon slot must override the configured image",
+        );
+      }
+      await page.goto(`${origin}/no-navbar`);
+      await page.locator(".VPBanner > .content.page-top").waitFor();
+      assert.equal(await page.locator(".VPNav").count(), 0);
+      if (route === "/home-bottom") {
+        assert.ok(result.afterHome, "Banner must follow home Markdown content");
+      }
+      if (route === "/fr/" && width === 390) {
+        assert.ok(result.height > 50, "Translated banner should wrap");
+      }
+    }
+  }
+  for (const route of ["/", "/page-bottom"]) {
+    await page.goto(`${origin}${route}`);
+    await page.waitForFunction(() =>
+      document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
+    );
+    const originalHeight = await page
+      .locator(".VPBanner")
+      .evaluate((element) => element.getBoundingClientRect().height);
+    await page.addStyleTag({
+      content: `
+        @scope (.VPBanner) {
+          :scope.VPBanner {
+            background-color: rgb(20, 30, 40);
+            padding-block: 12px;
+            border-block: 2px solid;
+          }
+        }
+      `,
+    });
+    await page.waitForFunction(() => {
+      const wrapper = document.querySelector(".VPBanner");
+      const { height } = wrapper.getBoundingClientRect();
+      // Computed CSS lengths include a unit; Number() would return NaN.
+      /* oxlint-disable unicorn/prefer-number-coercion */
+      const measured = Number.parseFloat(
+        document.querySelector(".Layout").style.getPropertyValue("--vp-banner-height"),
+      );
+      /* oxlint-enable unicorn/prefer-number-coercion */
+      return Math.abs(height - measured) < 1;
+    });
+    const styled = await page.locator(".VPBanner").evaluate((element) => ({
+      height: element.getBoundingClientRect().height,
+      top: element.getBoundingClientRect().top,
+      bottom: element.getBoundingClientRect().bottom,
+      background: getComputedStyle(element).backgroundColor,
+      navTop: document.querySelector(".VPNavBar").getBoundingClientRect().top,
+    }));
+    assert.ok(styled.height >= originalHeight + 27, "Wrapper padding and border must be measured");
+    assert.equal(styled.background, "rgb(20, 30, 40)");
+    if (route === "/") assert.ok(styled.navTop >= styled.bottom - 1, JSON.stringify(styled));
+    else assert.ok(Math.abs(styled.bottom - 900) < 1, JSON.stringify(styled));
+  }
+  for (const [route, home] of [
+    ["/", true],
+    ["/nav-top-home", true],
+    ["/home-bottom", true],
+    ["/guide", false],
+  ]) {
+    await page.goto(`${origin}${route}`);
+    await page.waitForFunction(() =>
+      document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
+    );
+    await page.addStyleTag({
+      content: `
+        :root { --vp-nav-bg-color: rgb(1, 2, 3); --vp-nav-home-bg-color: rgb(4, 5, 6); }
+        .dark { --vp-nav-bg-color: rgb(11, 12, 13); --vp-nav-home-bg-color: rgb(14, 15, 16); }
+      `,
+    });
+    for (const dark of [false, true]) {
+      const color = await page.evaluate((isDark) => {
+        document.documentElement.classList.toggle("dark", isDark);
+        return getComputedStyle(document.querySelector(".VPBanner")).backgroundColor;
+      }, dark);
+      assert.equal(
+        color,
+        home
+          ? dark
+            ? "rgb(14, 15, 16)"
+            : "rgb(4, 5, 6)"
+          : dark
+            ? "rgb(11, 12, 13)"
+            : "rgb(1, 2, 3)",
+        `${route}: banner wrapper must use the matching navigation background`,
+      );
+    }
+  }
+  await page.goto(`${origin}/nav-top-home`);
+  await page.addStyleTag({
+    content: ":root { --vp-nav-bg-color: rgb(1, 2, 3); --vp-nav-home-bg-color: rgb(4, 5, 6); }",
+  });
+  await page.locator(".VPBanner > .content.nav-top").waitFor();
+  await page.evaluate(() => {
+    document.documentElement.classList.remove("dark");
+  });
+  await page.getByRole("link", { name: "Guide", exact: true }).click();
+  await page.waitForURL("**/guide");
+  await page.locator(".VPBanner > .content.nav-bottom").waitFor();
+  assert.equal(
+    await page
+      .locator(".VPBanner")
+      .evaluate((element) => getComputedStyle(element).backgroundColor),
+    "rgb(1, 2, 3)",
+    "The wrapper background must update when navigating away from a home layout",
+  );
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(`${origin}/guide`);
+  await page.getByRole("link", { name: "Empty", exact: true }).click();
+  await page.waitForURL("**/empty");
+  await page.locator(".VPBanner").waitFor({ state: "detached" });
+  assert.equal(await page.locator(".VPBanner").count(), 0);
+  assert.equal(await page.locator(".VPBannerHost").count(), 0);
+  await page.getByRole("link", { name: "French", exact: true }).click();
+  await page.waitForURL("**/fr/");
+  await page.getByText("Un message traduit", { exact: false }).waitFor();
+  assert.equal(await page.locator(".VPBanner").count(), 1);
+  await page.goto(`${origin}/icon`);
+  const namedIcon = page.locator(".VPBanner .icon .vpi-simple-icons-github");
+  await namedIcon.waitFor();
+  assert.equal(await namedIcon.getAttribute("aria-hidden"), "true");
+  assert.notEqual(
+    await namedIcon.evaluate((element) => getComputedStyle(element).maskImage),
+    "none",
+  );
+  assert.ok(
+    await namedIcon.evaluate((element) => element.getBoundingClientRect().width > 0),
+    "Named icon must be visible",
+  );
+  for (const [route, graded] of [
+    ["/images", false],
+    ["/fr/images", true],
+  ]) {
+    await page.goto(`${origin}${route}`);
+    await page
+      .locator(".VPBannerHost .VPBanner .icon .VPImage")
+      .first()
+      .waitFor({ state: "attached" });
+    assert.equal(
+      await page
+        .locator(".Layout")
+        .evaluate((layout) => layout.classList.contains("vp-graded-containers")),
+      graded,
+    );
+    await page.addStyleTag({ content: "* { transition: none !important; }" });
+    for (const dark of [false, true]) {
+      await page.evaluate(
+        (isDark) => document.documentElement.classList.toggle("dark", isDark),
+        dark,
+      );
+      const visible = page.locator(".VPBanner .icon .VPImage:visible");
+      assert.equal(await visible.count(), 1, "Only the matching theme image should be visible");
+      assert.equal(await visible.getAttribute("src"), `/test/icons/${dark ? "dark" : "light"}.svg`);
+      assert.equal(await visible.getAttribute("alt"), "Release status");
+      await page.waitForFunction(() =>
+        [...document.querySelectorAll(".VPBanner .icon img")].every(
+          (image) => image.complete && image.naturalWidth > 0,
+        ),
+      );
+      const mismatches = await page.evaluate(() => {
+        const banner = document.querySelector(".VPBanner > .content");
+        return ["warning", "caution"].filter((color) => {
+          banner.classList.remove("warning", "caution");
+          banner.classList.add(color);
+          const native = document.querySelector(`.custom-block.${color}`);
+          return (
+            getComputedStyle(banner).backgroundColor !== getComputedStyle(native).backgroundColor ||
+            getComputedStyle(banner.querySelector(".label")).color !==
+              getComputedStyle(native.querySelector("a")).color
+          );
+        });
+      });
+      assert.deepEqual(
+        mismatches,
+        [],
+        `Banner colors must match native containers: graded=${graded}, dark=${dark}`,
+      );
+    }
+  }
+  await page.goto(`${origin}/guide`);
+  await page.locator(".VPBannerHost .VPBanner").waitFor();
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
+  // Playwright serializes this callback, so its contrast helpers must stay inside it.
+  /* oxlint-disable eslint/max-lines-per-function */
+  const contrastFailures = await page.evaluate(() => {
+    const banner = document.querySelector(".VPBanner > .content");
+    const failures = [];
+    function rgb(value) {
+      return value.match(/[\d.]+/gu).map(Number);
+    }
+    function luminance(channels) {
+      return channels
+        .slice(0, 3)
+        .map((value) => {
+          const n = value / 255;
+          return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    }
+    function composite(front, back) {
+      const alpha = front[3] ?? 1;
+      return front.slice(0, 3).map((value, index) => value * alpha + back[index] * (1 - alpha));
+    }
+    function checkVariant(graded, dark, color, variant) {
+      banner.className = `content ${color} ${variant}`;
+      const ancestors = [];
+      for (let node = banner; node; node = node.parentElement) ancestors.unshift(node);
+      let bg = [255, 255, 255];
+      for (const node of ancestors) {
+        bg = composite(rgb(getComputedStyle(node).backgroundColor), bg);
+      }
+      for (const selector of [".message", ".label", ".link"]) {
+        const element = banner.querySelector(selector);
+        if (!element) continue;
+        const fg = composite(rgb(getComputedStyle(element).color), bg);
+        const a = luminance(fg);
+        const b = luminance(bg);
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (ratio < 4.5) failures.push({ graded, dark, color, variant, selector, ratio });
+      }
+    }
+    for (const graded of [false, true]) {
+      document.querySelector(".Layout").classList.toggle("vp-graded-containers", graded);
+      for (const dark of [false, true]) {
+        document.documentElement.classList.toggle("dark", dark);
+        for (const color of [
+          "default",
+          "brand",
+          "tip",
+          "note",
+          "success",
+          "important",
+          "warning",
+          "danger",
+          "caution",
+        ]) {
+          for (const variant of ["soft", "solid"]) {
+            checkVariant(graded, dark, color, variant);
+          }
+        }
+      }
+    }
+    return failures;
+  });
+  /* oxlint-enable eslint/max-lines-per-function */
+  assert.deepEqual(contrastFailures, [], "Default-palette text/link contrast must reach 4.5:1");
+  const inverseColors = await page.evaluate(() => {
+    const wrapper = document.querySelector(".VPBanner");
+    const banner = wrapper.querySelector(".content");
+    banner.className = "content brand solid";
+    return [false, true].map((dark) => {
+      document.documentElement.classList.toggle("dark", dark);
+      wrapper.style.setProperty(
+        "--vp-c-neutral-inverse",
+        dark ? "rgb(11, 12, 13)" : "rgb(241, 242, 243)",
+      );
+      const { color } = getComputedStyle(banner.querySelector(".message"));
+      wrapper.style.removeProperty("--vp-c-neutral-inverse");
+      return color;
+    });
+  });
+  assert.deepEqual(inverseColors, ["rgb(241, 242, 243)", "rgb(11, 12, 13)"]);
+  await page.addStyleTag({
+    content: `
+    .VPBanner {
+      --vp-banner-background: rgb(240, 245, 255);
+      --vp-banner-text: rgb(20, 30, 50);
+      --vp-banner-label: rgb(30, 40, 100);
+    }
+    html.dark .VPBanner {
+      --vp-banner-background: rgb(23, 33, 58);
+      --vp-banner-text: rgb(230, 237, 255);
+      --vp-banner-label: rgb(183, 202, 255);
+    }
+  `,
+  });
+  for (const dark of [false, true]) {
+    const colors = await page.evaluate((isDark) => {
+      document.documentElement.classList.toggle("dark", isDark);
+      const banner = document.querySelector(".VPBanner > .content");
+      return [
+        getComputedStyle(banner).backgroundColor,
+        getComputedStyle(banner.querySelector(".message")).color,
+        getComputedStyle(banner.querySelector(".label")).color,
+      ];
+    }, dark);
+    assert.deepEqual(
+      colors,
+      dark
+        ? ["rgb(23, 33, 58)", "rgb(230, 237, 255)", "rgb(183, 202, 255)"]
+        : ["rgb(240, 245, 255)", "rgb(20, 30, 50)", "rgb(30, 40, 100)"],
+      "Consumer stylesheet overrides must work in both color modes",
+    );
+  }
+  const logicalSpacing = await page.evaluate(() => {
+    const layout = document.createElement("div");
+    layout.className = "Layout";
+    layout.setAttribute("data-vp-banner-position", "page-bottom");
+    layout.style.writingMode = "vertical-rl";
+    layout.style.setProperty("--vp-banner-height", "37px");
+    layout.innerHTML = '<div class="VPBanner"><div class="content"><input></div></div>';
+    document.body.append(layout);
+    const content = layout.querySelector(".content");
+    const target = content.querySelector("input");
+    target.focus();
+    const result = {
+      blockPadding: getComputedStyle(content).paddingRight,
+      inlinePadding: getComputedStyle(content).paddingTop,
+      layoutPadding: getComputedStyle(layout).paddingLeft,
+      targetMargin: getComputedStyle(target).scrollMarginLeft,
+    };
+    layout.remove();
+    return result;
+  });
+  assert.deepEqual(logicalSpacing, {
+    blockPadding: "8px",
+    inlinePadding: "24px",
+    layoutPadding: "37px",
+    targetMargin: "37px",
+  });
+  assert.deepEqual(errors, [], "Browser errors or hydration warnings");
+  console.log(
+    "Browser checks passed: positions, translations, scoped/configured icons, light/dark images, native/graded colors, contrast, navigation, and SSR hydration.",
+  );
+} finally {
+  await browser?.close();
+  const exited =
+    server.exitCode === null && server.signalCode === null ? once(server, "exit") : undefined;
+  server.kill();
+  if (exited) await exited;
+}

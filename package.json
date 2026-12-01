@@ -1,0 +1,62 @@
+{
+  "name": "vitepress-plugin-banner",
+  "version": "0.0.0",
+  "description": "Configurable, localized announcement banners for the VitePress 2 default theme.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack && vp exec tsc --noEmit",
+    "dev": "vp pack --watch",
+    "test": "vp test",
+    "test:browser": "vpx tests/browser.mjs",
+    "check": "vp check && vp run lint:json && vp run lint:markdown",
+    "lint:json": "vp exec eslint --config eslint.config.mjs --max-warnings 0 \"**/*.{json,jsonc}\"",
+    "lint:markdown": "vp exec eslint --config eslint.config.mjs --max-warnings 0 \"**/*.md\" && vp exec markdownlint-cli2 --config .markdownlint-cli2.jsonc",
+    "prepublishOnly": "vp run build",
+    "prepare": "vp config"
+  },
+  "devDependencies": {
+    "@e18e/eslint-plugin": "^0.8.1",
+    "@eslint/json": "^2.1.1",
+    "@eslint/markdown": "^9.0.0",
+    "@types/node": "^26.6.5",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-regexp": "^3.3.3",
+    "eslint-plugin-tsdoc": "^0.5.4",
+    "eslint-plugin-tsdoc-require-2": "^1.2.7",
+    "happy-dom": "^21.0.4",
+    "markdownlint-cli2": "^0.24.2",
+    "playwright": "^1.58.2",
+    "typescript": "^6.0.3",
+    "vite-plus": "catalog:",
+    "vitepress": "2.0.0-alpha.21",
+    "vue": "^3.5.45"
+  },
+  "peerDependencies": {
+    "vitepress": "^2.0.0-alpha.21",
+    "vue": "^3.5.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  }
+}

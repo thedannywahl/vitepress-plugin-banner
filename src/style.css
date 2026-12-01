@@ -1,0 +1,173 @@
+@scope (.VPBanner) {
+  :scope {
+    background-color: var(--vp-nav-bg-color);
+
+    &:has(> .content.page-top),
+    &:has(> .content.page-bottom) {
+      position: fixed;
+      inset-inline: 0;
+      z-index: calc(var(--vp-z-index-nav) + 1);
+    }
+
+    &:has(> .content.page-top) {
+      top: 0;
+    }
+
+    &:has(> .content.page-bottom) {
+      bottom: 0;
+    }
+
+    &:has(> .content.content-top) {
+      margin-block-end: 3rem;
+    }
+
+    &:has(> .content.content-bottom) {
+      margin-block-start: 3rem;
+    }
+  }
+
+  :scope > .content {
+    --vp-banner-bg: var(--vp-c-default-soft);
+    --vp-banner-accent: var(--vp-c-text-1);
+    --vp-banner-fg: var(--vp-c-text-1);
+    box-sizing: border-box;
+    width: 100%;
+    padding-block: 0.5rem;
+    padding-inline: 1.5rem;
+    border-bottom: 1px solid var(--vp-c-divider);
+    background: var(--vp-banner-background, var(--vp-banner-bg));
+    color: var(--vp-banner-text, var(--vp-banner-fg));
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+
+    .label,
+    .link {
+      color: var(--vp-banner-label, var(--vp-banner-accent));
+      font-weight: 700;
+    }
+
+    .icon {
+      display: inline-flex;
+      align-items: center;
+      margin-inline-end: 0.5rem;
+      vertical-align: middle;
+
+      :where(svg, img) {
+        width: 1em;
+        height: 1em;
+      }
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    .link {
+      margin-inline-start: 0.75rem;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+    }
+
+    &.brand {
+      --vp-banner-color: var(--vp-c-brand-1);
+      --vp-banner-bg: var(--vp-c-brand-soft);
+    }
+    &.tip {
+      --vp-banner-color: var(--vp-c-tip-1);
+      --vp-banner-bg: var(--vp-c-tip-soft);
+    }
+    &.note {
+      --vp-banner-color: var(--vp-c-note-1);
+      --vp-banner-bg: var(--vp-c-note-soft);
+    }
+    &.success {
+      --vp-banner-color: var(--vp-c-success-1);
+      --vp-banner-bg: var(--vp-c-success-soft);
+    }
+    &.important {
+      --vp-banner-color: var(--vp-c-important-1);
+      --vp-banner-bg: var(--vp-c-important-soft);
+    }
+    &.warning {
+      --vp-banner-color: var(--vp-c-warning-1);
+      --vp-banner-bg: var(--vp-c-warning-soft);
+    }
+    &.danger {
+      --vp-banner-color: var(--vp-c-danger-1);
+      --vp-banner-bg: var(--vp-c-danger-soft);
+    }
+    &.caution {
+      --vp-banner-color: var(--vp-c-caution-1);
+      --vp-banner-bg: var(--vp-c-caution-soft);
+    }
+    &.soft {
+      --vp-banner-accent: var(--vp-banner-color, var(--vp-c-text-1));
+    }
+    &.solid {
+      --vp-banner-bg: var(--vp-banner-color, var(--vp-c-default-1));
+      --vp-banner-fg: var(--vp-c-neutral-inverse);
+      --vp-banner-accent: var(--vp-banner-fg);
+    }
+    &.default.solid {
+      --vp-banner-fg: var(--vp-c-text-1);
+    }
+
+    &.page-bottom {
+      border-top: 1px solid var(--vp-c-divider);
+      border-bottom: 0;
+    }
+  }
+}
+
+@scope (.Layout:has(.VPContent.is-home) .VPBanner) {
+  :scope {
+    background-color: var(--vp-nav-home-bg-color);
+  }
+}
+
+.Layout {
+  &[data-vp-banner-position="page-bottom"] {
+    padding-block-end: var(--vp-banner-height, 0px);
+
+    .VPSidebar {
+      bottom: var(--vp-banner-height, 0px);
+    }
+
+    :is(:target, :focus-visible) {
+      scroll-margin-block-end: var(--vp-banner-height, 0px);
+    }
+  }
+
+  &[data-vp-banner-position="nav-top"],
+  &[data-vp-banner-position="nav-bottom"] {
+    .VPNavBar {
+      --vp-nav-height: var(--vp-banner-nav-height);
+    }
+  }
+}
+
+.VPBannerHost {
+  pointer-events: auto;
+
+  @media (min-width: 60rem) {
+    .VPNavBar.has-sidebar + &,
+    &:has(+ .VPNavBar.has-sidebar) {
+      margin-inline-start: var(--vp-sidebar-width);
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .VPNavBar.has-sidebar + &,
+    &:has(+ .VPNavBar.has-sidebar) {
+      margin-inline-start: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
+    }
+  }
+}
