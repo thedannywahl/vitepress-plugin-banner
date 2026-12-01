@@ -24,6 +24,8 @@
     "prepare": "vp config"
   },
   "devDependencies": {
+    "@commitlint/cli": "catalog:",
+    "@commitlint/config-conventional": "catalog:",
     "@e18e/eslint-plugin": "catalog:",
     "@eslint/json": "catalog:",
     "@eslint/markdown": "catalog:",

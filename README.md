@@ -380,6 +380,8 @@ also runs the JSON/JSONC and Markdown gates; run them individually with
 Markdown before formatting and runs `vp check --fix` on staged files.
 Development commands are Vite tasks in `vite.config.ts`; package-manager
 `prepare` and `prepublishOnly` lifecycle hooks remain in `package.json`.
+The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
+for example `feat: add banner` or `fix(icon): handle paths`.
 
 cssdoc consumes this checkout through a local catalog entry. Build here first,
 then run `vp install` in cssdoc to refresh its `file:` dependency before its tests
