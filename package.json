@@ -2,7 +2,27 @@
   "name": "vitepress-plugin-banner",
   "version": "1.0.1",
   "description": "Configurable, localized announcement banners for the VitePress 2 default theme.",
+  "keywords": [
+    "accessibility",
+    "announcement",
+    "banner",
+    "localization",
+    "vitepress",
+    "vitepress-plugin"
+  ],
+  "homepage": "https://github.com/thedannywahl/vitepress-plugin-banner#readme",
+  "bugs": {
+    "url": "https://github.com/thedannywahl/vitepress-plugin-banner/issues"
+  },
   "license": "MIT",
+  "author": {
+    "name": "Danny Wahl",
+    "url": "https://iywahl.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thedannywahl/vitepress-plugin-banner.git"
+  },
   "files": [
     "dist"
   ],
