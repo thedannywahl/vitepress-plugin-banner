@@ -6,6 +6,10 @@ export default defineConfig({
     tasks: {
       build: "vp pack && vp exec tsc --noEmit",
       dev: "vp pack --watch",
+      "dev:site": {
+        dependsOn: ["build"],
+        command: "vp exec vitepress dev tests/fixtures/site",
+      },
       test: {
         dependsOn: ["build"],
         command: "vp test",

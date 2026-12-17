@@ -336,5 +336,6 @@ vpr ready
 - `vpr check` runs formatting, linting, and type checking.
 - `vpr lint:cssdoc` checks CSS and cssdoc comments with ESLint.
 - `vp test` and `vpr test:browser` run vitest and playwright tests on the banner.
+- `vp run dev:site` builds the package and starts a VitePress dev server for `tests/fixtures/site` so you can manually preview and test the plugin. `vp run dev` watches the package build.
 - The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
   for example `feat: add banner` or `fix(icon): handle paths`.
