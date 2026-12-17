@@ -1,9 +1,14 @@
 {
-  "$schema": "https://cssdoc.dev/cssdoc.schema.json",
+  "configVersion": 1,
+  "$schema": "https://cssdoc.dev/schemas/1.0.0/cssdoc.schema.json",
   "modifierConvention": "bare",
   "rules": {
-    "missing-summary": "error",
+    "missing-summary": "error"
     // cssdoc treats nested .content color and position classes as parts of .VPBanner.
-    "undocumented-part": "off"
+  },
+  "ruleSeveritiesByTag": {
+    "part": {
+      "undocumented-surface": "off"
+    }
   }
 }
