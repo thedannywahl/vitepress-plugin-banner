@@ -1,0 +1,39 @@
+# Changelog
+
+Notable changes to this project are documented here.
+
+## 1.1.0
+
+### Added
+
+- Optional dismissible banners with per-banner `localStorage` or `sessionStorage` persistence.
+- An accessible, localizable close button with RTL-aware placement.
+- A no-flash hydration flow: dismissible banners remain hidden until their stored state is checked and their layout placement is ready.
+- `vp run dev:site` to build the package and start the VitePress fixture for manual preview and testing.
+
+### Changed
+
+- Updated build and test tasks, migrated CSSDoc to its 1.0 schema, and refreshed toolchain dependencies.
+
+## 1.0.2
+
+### Changed
+
+- Added npm package metadata and refreshed development dependencies.
+
+## 1.0.1
+
+### Added
+
+- CSSDoc documentation and validation for the banner stylesheet.
+- Conventional Commit message validation.
+
+### Changed
+
+- Refined banner styles and documentation; improved browser test tooling.
+
+## 1.0.0
+
+### Added
+
+- Initial release of the VitePress 2 default-theme banner plugin, with localized rules, page frontmatter overrides, multiple placements, semantic colors, icons, links, and browser coverage.

@@ -4,6 +4,8 @@ Accessible, localized announcement banners for the **VitePress 2 default theme**
 ordered rules for home, documentation, and plain pages, or override an individual
 page via frontmatter.
 
+See [CHANGELOG.md](./CHANGELOG.md) for release history.
+
 ![An example vitepress banner underneath the navbar](https://raw.githubusercontent.com/thedannywahl/vitepress-plugin-banner/refs/heads/main/screenshot.png)
 
 Customize with six layout positions, a variety of colors, and configurable icons, labels, and links.
