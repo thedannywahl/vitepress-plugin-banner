@@ -38,9 +38,6 @@ export default defineConfig([
     files: ["**/*.css"],
     plugins: {
       css,
-      // The cssdoc plugin's published types do not match ESLint's plugin types.
-      // oxlint-disable-next-line typescript/ban-ts-comment
-      // @ts-expect-error Upstream plugin declaration is incompatible with ESLint.
       cssdoc,
     },
     language: "css/css",
@@ -50,7 +47,8 @@ export default defineConfig([
       "css/no-invalid-properties": ["error", { allowUnknownVariables: true }],
       // The plugin intentionally uses native CSS scoping.
       "css/use-baseline": ["error", { allowAtRules: ["scope"] }],
-      "cssdoc/valid-doc-comments": "error",
+      "cssdoc/doc-errors": "error",
+      "cssdoc/doc-warnings": "warn",
     },
   },
   {
