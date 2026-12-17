@@ -31,6 +31,9 @@ export default defineConfigWithTheme<BannerThemeConfig>({
           id: "release-news",
           label: "Announcement",
           message: "Our new release is ready.",
+          dismissible: true,
+          dismissalStorage: "local",
+          dismissLabel: "Dismiss announcement",
           link: { text: "Read more", href: "/releases" },
           color: "brand",
           variant: "soft",
@@ -69,23 +72,26 @@ This integration wraps the default theme, to use with a custom theme you need to
 
 Each rule accepts:
 
-| Field                  | Default              | Description                                        |
-| ---------------------- | -------------------- | -------------------------------------------------- |
-| `id`                   | Required             | Unique string within the configured rules          |
-| `message`              | Required             | Plain text; Vue escapes authored content           |
-| `icon`                 | None                 | VitePress icon name, themeable image, or `false`   |
-| `enabled`              | `true`               | Disable a rule without deleting it                 |
-| `label`                | None                 | Optional bold label, followed by a colon           |
-| `link`                 | None                 | `{ text: string, href: string, target?: string }`  |
-| `color`                | `"default"`          | Semantic color below                               |
-| `variant`              | `"soft"`             | `"soft"` or `"solid"`                              |
-| `position`             | Global setting       | Per-rule position                                  |
-| `role`                 | Global setting       | `"status"`, `"alert"`, or `false`                  |
-| `when.layouts`         | All standard layouts | Array of `"home"`, `"doc"`, or `"page"`            |
-| `when.paths`           | Unrestricted         | Exact site-relative paths                          |
-| `when.prefixes`        | Unrestricted         | Paths and their descendants, at segment boundaries |
-| `when.excludePaths`    | None                 | Excluded exact paths                               |
-| `when.excludePrefixes` | None                 | Excluded paths and descendants                     |
+| Field                  | Default                  | Description                                           |
+| ---------------------- | ------------------------ | ----------------------------------------------------- |
+| `id`                   | Required                 | Unique string within the configured rules             |
+| `message`              | Required                 | Plain text; Vue escapes authored content              |
+| `icon`                 | None                     | VitePress icon name, themeable image, or `false`      |
+| `enabled`              | `true`                   | Disable a rule without deleting it                    |
+| `dismissible`          | `false`                  | Show a close button and remember dismissal            |
+| `dismissalStorage`     | `"local"`                | `"local"` or `"session"` persistence when dismissible |
+| `dismissLabel`         | `"Dismiss announcement"` | Accessible name for the close button                  |
+| `label`                | None                     | Optional bold label, followed by a colon              |
+| `link`                 | None                     | `{ text: string, href: string, target?: string }`     |
+| `color`                | `"default"`              | Semantic color below                                  |
+| `variant`              | `"soft"`                 | `"soft"` or `"solid"`                                 |
+| `position`             | Global setting           | Per-rule position                                     |
+| `role`                 | Global setting           | `"status"`, `"alert"`, or `false`                     |
+| `when.layouts`         | All standard layouts     | Array of `"home"`, `"doc"`, or `"page"`               |
+| `when.paths`           | Unrestricted             | Exact site-relative paths                             |
+| `when.prefixes`        | Unrestricted             | Paths and their descendants, at segment boundaries    |
+| `when.excludePaths`    | None                     | Excluded exact paths                                  |
+| `when.excludePrefixes` | None                     | Excluded paths and descendants                        |
 
 When both includes are supplied, a path or prefix match is sufficient. Exclusions
 and layout filters must also pass. `/guide` doesn't match `/guidelines`.
@@ -101,6 +107,20 @@ allows a page-only frontmatter banner. Invalid author configuration throws an
 actionable error. A 404 or `layout: false` never receives a banner. Unknown custom
 layouts aren't matched unless the consumer maps them using the layout prop.
 `navbar: false` disables navbar positions but leaves page and content positions available.
+
+Dismissal is opt-in. `dismissalStorage` is per rule and defaults to `"local"`;
+choose `"session"` to forget dismissal when the tab's session ends. Dismissal is
+stored under a plugin-specific key derived from the banner ID and shared across
+locales that use the same ID and storage choice. Give a new announcement a new
+ID to show it again.
+`dismissLabel` supplies the close button's accessible name; configure it in each
+locale's banner rules to localize it. Dismissible banners are server-rendered
+hidden with their layout space retained until hydration reads the selected
+storage and finishes positioning them, preventing a previously dismissed
+announcement from flashing on initial load. Non-dismissible banners remain
+visible immediately. If storage is unavailable, the plugin warns and still hides
+the banner in memory when the visitor dismisses it, but cannot persist that
+dismissal. This storage is independent of VitePress's appearance preference.
 
 Links use VitePress's public `VPLink`, including base-path handling and external
 link behavior. Set `target: "_blank"` to open a link in a new tab; when omitted,
@@ -125,6 +145,9 @@ Override the selected banner:
 banner:
   label: Important
   message: This page is moving.
+  dismissible: true
+  dismissalStorage: session
+  dismissLabel: Dismiss announcement
   position: content-top
   color: warning
   link:
@@ -137,6 +160,7 @@ An object overlays the first matching rule, or creates a page-only banner if no
 rule matched. A page-only banner needs a message; its ID defaults to `"page"`.
 `enabled: false` suppresses the result, without revealing the next rule. A link
 override replaces the entire link object and needs both text and href.
+Dismissal options can also be overridden per page.
 
 Position precedence is page override, rule, global setting, then `"nav-bottom"`.
 Role precedence is page override, rule, global setting, then `"status"`.
@@ -155,9 +179,10 @@ banner: {
 
 Use `role: "alert"` only for urgent, time-sensitive messages: it can interrupt
 screen readers. In alert mode, the label and message form the alert region; the
-icon slot and link remain outside it. Native live regions announce changes, but
-assistive technology may not announce content already present on page load.
-Test important announcements with the assistive technologies your site supports.
+icon slot, link, and optional close button remain outside it. Native live regions
+announce changes, but assistive technology may not announce content already
+present on page load. Test important announcements with the assistive
+technologies your site supports.
 
 ## Positions
 

@@ -20,6 +20,9 @@ export interface BannerLink {
 export interface BannerRule {
   id: string;
   enabled?: boolean;
+  dismissible?: boolean;
+  dismissalStorage?: "local" | "session";
+  dismissLabel?: string;
   label?: string;
   message: string;
   /** VitePress icon name, themeable image path, or false to disable the icon. */

@@ -28,6 +28,7 @@ test("the sole public entry imports safely in Node without evaluating the client
     ],
     { encoding: "utf8" },
   );
+
   expect(result.stderr).toBe("");
   expect(result.status).toBe(0);
 });
@@ -67,6 +68,7 @@ test("first eligible rule wins, with segment-aware includes and exclusions", () 
   const config = {
     rules: [{ ...first, when: { prefixes: ["/guide"], excludePaths: ["/guide/skip"] } }, second],
   };
+
   expect(resolveBanner(config, context())?.id).toBe("first");
   expect(resolveBanner(config, context("/guidelines"))?.id).toBe("second");
   expect(resolveBanner(config, context("/guide/skip.html"))?.id).toBe("second");
@@ -85,17 +87,21 @@ test("normalizes index, base, html, encoded paths, and exact matching", () => {
 
 test("filters layouts and unsupported pages without inventing a banner", () => {
   expect(resolveBanner(undefined, context())).toBeUndefined();
+
   for (const layout of ["home", "page", "doc"]) {
     expect(resolveBanner({ rules: [first] }, context("/", layout))?.id).toBe("first");
   }
   for (const layout of [false, "custom"]) {
     expect(resolveBanner({ rules: [first] }, context("/", layout))).toBeUndefined();
   }
+
   expect(
     resolveBanner({ rules: [{ ...first, when: { layouts: ["home"] } }] }, context()),
   ).toBeUndefined();
+
   const missing = context();
   missing.page.isNotFound = true;
+
   expect(resolveBanner({ rules: [first] }, missing)).toBeUndefined();
 });
 
@@ -116,6 +122,53 @@ test("frontmatter overrides selected rules, disables, or defines a page-only ban
   );
 });
 
+test("resolves dismissal settings with defaults and frontmatter overrides", () => {
+  expect(resolveBanner({ rules: [first] }, context())).toMatchObject({
+    dismissible: false,
+    dismissalStorage: "local",
+    dismissLabel: "Dismiss announcement",
+  });
+  expect(
+    resolveBanner(
+      { rules: [{ ...first, dismissible: true, dismissalStorage: "session" }] },
+      context(),
+    ),
+  ).toMatchObject({ dismissible: true, dismissalStorage: "session" });
+  expect(
+    resolveBanner(
+      { rules: [{ ...first, dismissible: true, dismissalStorage: "session" }] },
+      context("/", "doc", {
+        dismissible: false,
+        dismissalStorage: "local",
+        dismissLabel: "Masquer l’annonce",
+      }),
+    ),
+  ).toMatchObject({
+    dismissible: false,
+    dismissalStorage: "local",
+    dismissLabel: "Masquer l’annonce",
+  });
+  expect(
+    resolveBanner(undefined, context("/", "page", { message: "Page", dismissible: true })),
+  ).toMatchObject({ id: "page", dismissible: true, dismissalStorage: "local" });
+});
+
+test("rejects malformed dismissal settings in rules and frontmatter", () => {
+  for (const [field, value, message] of [
+    ["dismissible", "yes", "dismissible must be boolean"],
+    ["dismissalStorage", "tab", "dismissalStorage must be local or session"],
+    ["dismissLabel", " ", "dismissLabel must be a nonempty string"],
+  ] as const) {
+    const invalid = { ...first };
+    Reflect.set(invalid, field, value);
+    const override = {};
+    Reflect.set(override, field, value);
+
+    expect(() => resolveBanner({ rules: [invalid] }, context())).toThrow(message);
+    expect(() => resolveBanner({ rules: [first] }, context("/", "doc", override))).toThrow(message);
+  }
+});
+
 test("consumer resolver can reject a rule or supply a reactive link", () => {
   expect(
     resolveBanner({ rules: [first, second] }, context(), (rule) =>
@@ -126,13 +179,16 @@ test("consumer resolver can reject a rule or supply a reactive link", () => {
 
 test("validates optional link targets in rules and frontmatter", () => {
   const link = { text: "Read", href: "/guide", target: "_blank" };
+
   expect(resolveBanner({ rules: [{ ...first, link }] }, context())?.link).toEqual(link);
   expect(resolveBanner({ rules: [first] }, context("/", "doc", { link }))?.link).toEqual(link);
   expect(() =>
     resolveBanner({ rules: [first] }, context("/", "doc", { link: { ...link, target: null } })),
   ).toThrow("link.target must be a string");
+
   const invalid = { ...link };
   Reflect.set(invalid, "target", 1);
+
   expect(() => resolveBanner({ rules: [{ ...first, link: invalid }] }, context())).toThrow(
     "link.target must be a string",
   );
@@ -140,6 +196,7 @@ test("validates optional link targets in rules and frontmatter", () => {
 
 test("validates all rules, duplicate IDs, variants, filters, and unsafe links", () => {
   expect(() => resolveBanner({ rules: [first, first] }, context())).toThrow("Duplicate");
+
   for (const [override, message] of [
     [{ color: "unknown" }, "Unknown color"],
     [{ variant: "unknown" }, "variant must be soft or solid"],
@@ -169,11 +226,14 @@ test("validates all rules, duplicate IDs, variants, filters, and unsafe links", 
 test("navbar:false hides navbar banners but not content banners", () => {
   const data = context();
   data.page.frontmatter.navbar = false;
+
   expect(resolveBanner({ rules: [first] }, data)).toBeUndefined();
   expect(resolveBanner({ position: "nav-top", rules: [first] }, data)).toBeUndefined();
+
   for (const position of ["page-top", "page-bottom"] as const) {
     expect(resolveBanner({ position, rules: [first] }, data)?.position).toBe(position);
   }
+
   expect(resolveBanner({ position: "content-bottom", rules: [first] }, data)?.position).toBe(
     "content-bottom",
   );
@@ -200,11 +260,15 @@ test("resolves and validates announcement roles at global, rule, and page levels
       context("/", "doc", { role: false }),
     )?.role,
   ).toBe(false);
+
   const invalidGlobal: BannerConfig = { rules: [first] };
   Reflect.set(invalidGlobal, "role", "invalid");
+
   expect(() => resolveBanner(invalidGlobal, context())).toThrow("role");
+
   const invalidRule = { ...first };
   Reflect.set(invalidRule, "role", true);
+
   expect(() => resolveBanner({ rules: [invalidRule] }, context())).toThrow("role");
   expect(() => resolveBanner({ rules: [first] }, context("/", "doc", { role: null }))).toThrow(
     "role",

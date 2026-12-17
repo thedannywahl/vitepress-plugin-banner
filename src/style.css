@@ -32,6 +32,7 @@
  * @part .icon — Optional icon container; an empty container is hidden and nested images and SVGs are sized to 1em.
  * @part .label — Optional bold label, followed by a colon.
  * @part .link — Optional underlined link with a focus-visible outline.
+ * @part .dismiss — Optional keyboard-accessible close button; it remains outside alert text.
  * @slot icon — Optional Vue icon slot, or an image or icon from the banner configuration.
  * @slot label — Label text from the banner configuration, not a Vue slot.
  * @slot message — Message text from the banner configuration, not a Vue slot.
@@ -51,6 +52,7 @@
  * @modifier .page-bottom — Fixed at the bottom of the viewport, with space reserved below the page.
  * @modifier [data-vp-banner-position="nav-top"] {@as nav-top} {@interaction} — Placed immediately above the navbar.
  * @modifier [data-vp-banner-position="nav-bottom"] {@as nav-bottom} {@interaction} — Placed immediately below the navbar.
+ * @modifier [data-dismissal-pending] — Hidden until client-side dismissal state and placement are ready.
  * @modifier .content-top — Placed before page content with trailing spacing.
  * @modifier .content-bottom — Placed after page content with leading spacing.
  * @token --vp-banner-background — Public override for the content background; falls back to the selected palette.
@@ -103,6 +105,11 @@
  *     <strong class="label">News: </strong>
  *     <span class="message">A new release is available.</span>
  *     <a class="link" href="/releases">Read more</a>
+ *     <button class="dismiss" type="button" aria-label="Dismiss announcement">
+ *       <svg aria-hidden="true" viewBox="0 0 24 24">
+ *         <path d="M6 6l12 12M18 6L6 18"></path>
+ *       </svg>
+ *     </button>
  *   </div>
  * </div>
  * ```
@@ -134,6 +141,9 @@
  *       .link:optional {
  *         slot[name="link"] {}
  *       }
+ *       .dismiss:optional {
+ *         button[type="button"] {}
+ *       }
  *     }
  *   }
  * }
@@ -160,6 +170,10 @@
 @scope (.VPBanner) {
   :scope {
     background-color: var(--vp-nav-bg-color);
+
+    &[data-dismissal-pending] {
+      visibility: hidden;
+    }
 
     &:has(> .content.page-top),
     &:has(> .content.page-bottom) {
@@ -202,6 +216,11 @@
     pointer-events: auto;
     overflow-wrap: anywhere;
 
+    &:has(> .dismiss) {
+      position: relative;
+      padding-inline: 3.5rem;
+    }
+
     :is(.label, .link) {
       color: var(--vp-banner-label, var(--vp-banner-accent));
       font-weight: 700;
@@ -231,6 +250,34 @@
       &:focus-visible {
         outline: 2px solid currentColor;
         outline-offset: 3px;
+      }
+    }
+
+    .dismiss {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 2rem;
+      block-size: 2rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0.25rem;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transform: translateY(-50%);
+
+      svg {
+        width: 1rem;
+        height: 1rem;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
       }
     }
 

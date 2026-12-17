@@ -145,6 +145,8 @@ try {
       if (route === "/page") {
         assert.equal(await page.locator('.VPBanner [role="alert"]').count(), 1);
         assert.equal(await page.locator('.VPBanner [role="alert"] a').count(), 0);
+        assert.equal(await page.locator('.VPBanner [role="alert"] .dismiss').count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Dismiss announcement" }).count(), 1);
         assert.equal(await page.locator(".VPBanner a").count(), 1);
         assert.equal(await page.locator(".VPBanner a").getAttribute("href"), "/test/guide");
         assert.equal(await page.locator(".VPBanner a").getAttribute("target"), "_blank");
@@ -213,6 +215,47 @@ try {
       }
     }
   }
+  await page.goto(`${origin}/page`);
+  const dismissButton = page.getByRole("button", { name: "Dismiss announcement" });
+  await dismissButton.waitFor();
+  const ltrPosition = await page.evaluate(() => {
+    const banner = document.querySelector(".VPBanner > .content")!.getBoundingClientRect();
+    const close = document.querySelector(".VPBanner .dismiss")!.getBoundingClientRect();
+    return { center: banner.left + banner.width / 2, left: close.left, right: close.right };
+  });
+  assert.ok(ltrPosition.left > ltrPosition.center, "LTR close button must sit at inline-end");
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  const rtlPosition = await page.evaluate(() => {
+    const banner = document.querySelector(".VPBanner > .content")!.getBoundingClientRect();
+    const close = document.querySelector(".VPBanner .dismiss")!.getBoundingClientRect();
+    return { center: banner.left + banner.width / 2, left: close.left };
+  });
+  assert.ok(rtlPosition.left < rtlPosition.center, "RTL close button must sit at inline-end");
+  await dismissButton.focus();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => !document.querySelector(".VPBanner"));
+  const dismissal = await page.evaluate(() => {
+    const id = "fallback";
+    const key = `vitepress-plugin-banner:dismissed:${encodeURIComponent(id)}`;
+    return {
+      session: sessionStorage.getItem(key),
+      local: localStorage.getItem(key),
+      layoutPosition: document.querySelector(".Layout")?.getAttribute("data-vp-banner-position"),
+    };
+  });
+  assert.equal(dismissal.session, "1");
+  assert.equal(dismissal.local, null);
+  assert.equal(dismissal.layoutPosition, null);
+  const response = await page.reload();
+  const html = await response?.text();
+  assert.ok(
+    html?.includes("data-dismissal-pending"),
+    "SSR should hide persisted dismissible banners before hydration",
+  );
+  await page.waitForFunction(() => !document.querySelector(".VPBanner"));
+
   for (const route of ["/", "/page-bottom"]) {
     await page.goto(`${origin}${route}`);
     await page.waitForFunction(() =>

@@ -36,6 +36,201 @@ function renderIcon(banner: ResolvedBanner, slot: Slot | undefined) {
     : undefined;
 }
 
+function renderBannerContent(
+  banner: ResolvedBanner,
+  iconSlot: Slot | undefined,
+  dismiss: () => void,
+) {
+  const icon = renderIcon(banner, iconSlot);
+  const color =
+    banner.color === "information"
+      ? "note"
+      : banner.color === "vendor"
+        ? "important"
+        : banner.color;
+  const text = [
+    banner.label ? h("strong", { class: "label" }, `${banner.label}: `) : undefined,
+    h("span", { class: "message" }, banner.message),
+  ];
+  const dismissButton = banner.dismissible
+    ? h(
+        "button",
+        {
+          class: "dismiss",
+          type: "button",
+          "aria-label": banner.dismissLabel ?? "Dismiss announcement",
+          onClick: dismiss,
+        },
+        [
+          h(
+            "svg",
+            {
+              "aria-hidden": "true",
+              viewBox: "0 0 24 24",
+              fill: "none",
+              stroke: "currentColor",
+              "stroke-width": "2",
+            },
+            h("path", { d: "M6 6l12 12M18 6L6 18" }),
+          ),
+        ],
+      )
+    : undefined;
+
+  return h(
+    "div",
+    {
+      class: ["content", color, banner.variant, banner.position],
+      role: banner.role === "status" ? "status" : undefined,
+      "data-banner-id": banner.id,
+    },
+    [
+      icon ? h("span", { class: "icon" }, icon) : undefined,
+      banner.role === "alert" ? h("span", { role: "alert" }, text) : text,
+      banner.link
+        ? h(
+            VPLink,
+            { class: "link", href: banner.link.href, target: banner.link.target },
+            () => banner.link!.text,
+          )
+        : undefined,
+      dismissButton,
+    ],
+  );
+}
+
+function getDismissalStorage(storage: NonNullable<ResolvedBanner["dismissalStorage"]>): Storage {
+  return storage === "session" ? globalThis.sessionStorage : globalThis.localStorage;
+}
+
+function getDismissalKey(id: string): string {
+  return `vitepress-plugin-banner:dismissed:${encodeURIComponent(id)}`;
+}
+
+function warnDismissalFailure(
+  action: "read" | "write",
+  banner: ResolvedBanner,
+  error: unknown,
+): void {
+  const storage = banner.dismissalStorage ?? "local";
+  console.warn(
+    `[vitepress-plugin-banner] Could not ${action} dismissal for banner "${banner.id}" using ${storage}Storage.`,
+    error,
+  );
+}
+
+function createHost(
+  layout: HTMLElement,
+  position: ResolvedBanner["position"],
+): HTMLElement | null | undefined {
+  if (position === "nav-top" || position === "nav-bottom") {
+    const nav = layout.querySelector(".VPNavBar");
+    if (!nav) return null;
+    const host = document.createElement("div");
+    host.className = "VPBannerHost";
+    if (position === "nav-top") nav.before(host);
+    else nav.after(host);
+    return host;
+  }
+  // The default theme has no slot after home Markdown content.
+  if (position !== "content-bottom" || !layout.querySelector(".VPHome")) return undefined;
+  const host = document.createElement("div");
+  host.className = "VPBannerHost";
+  layout.querySelector("#VPContent")?.append(host);
+  return host;
+}
+
+function useBannerPlacement(
+  getPosition: () => ResolvedBanner["position"],
+  isVisible: () => boolean,
+) {
+  const element = ref<HTMLElement>();
+  const target = ref<HTMLElement>();
+  let dispose: (() => void) | undefined;
+  let mounted = false;
+  let generation = 0;
+
+  function clear() {
+    generation++;
+    target.value = undefined;
+    dispose?.();
+    dispose = undefined;
+  }
+
+  async function place() {
+    const current = ++generation;
+    target.value = undefined;
+    await nextTick();
+    dispose?.();
+    dispose = undefined;
+    if (!mounted || current !== generation || !isVisible()) return;
+    const root = element.value;
+    const layout = root?.closest<HTMLElement>(".Layout");
+    if (!root || !layout) return;
+    const layoutElement = layout;
+    const position = getPosition();
+    const host = createHost(layoutElement, position);
+    if (host === null) return;
+    target.value = host;
+    const oldHeight = layoutElement.style.getPropertyValue("--vp-banner-height");
+    const oldPosition = layoutElement.getAttribute("data-vp-banner-position");
+    const oldTop = layoutElement.style.getPropertyValue("--vp-layout-top-height");
+    const oldNav = layoutElement.style.getPropertyValue("--vp-nav-height");
+    const baseTop =
+      getComputedStyle(layoutElement).getPropertyValue("--vp-layout-top-height").trim() || "0px";
+    const baseNav =
+      getComputedStyle(layoutElement).getPropertyValue("--vp-nav-height").trim() || "64px";
+    const oldBaseNav = layoutElement.style.getPropertyValue("--vp-banner-nav-height");
+    layoutElement.style.setProperty("--vp-banner-nav-height", baseNav);
+    layoutElement.setAttribute("data-vp-banner-position", position);
+    function measure() {
+      if (!element.value) return;
+      const height = `${element.value.getBoundingClientRect().height}px`;
+      layoutElement.style.setProperty("--vp-banner-height", height);
+      if (position === "page-top") {
+        layoutElement.style.setProperty("--vp-layout-top-height", `calc(${baseTop} + ${height})`);
+      }
+      if (position === "nav-top" || position === "nav-bottom") {
+        layoutElement.style.setProperty("--vp-nav-height", `calc(${baseNav} + ${height})`);
+      }
+    }
+    const observer = new ResizeObserver(measure);
+    dispose = () => {
+      observer.disconnect();
+      host?.remove();
+      if (oldPosition === null) layoutElement.removeAttribute("data-vp-banner-position");
+      else layoutElement.setAttribute("data-vp-banner-position", oldPosition);
+      for (const [property, value] of [
+        ["--vp-banner-height", oldHeight],
+        ["--vp-layout-top-height", oldTop],
+        ["--vp-nav-height", oldNav],
+      ]) {
+        if (value) layoutElement.style.setProperty(property, value);
+        else layoutElement.style.removeProperty(property);
+      }
+      if (oldBaseNav) layoutElement.style.setProperty("--vp-banner-nav-height", oldBaseNav);
+      else layoutElement.style.removeProperty("--vp-banner-nav-height");
+    };
+    await nextTick();
+    if (mounted && current === generation && element.value) {
+      observer.observe(element.value, { box: "border-box" });
+      measure();
+    }
+  }
+
+  async function start() {
+    mounted = true;
+    await place();
+  }
+
+  onBeforeUnmount(() => {
+    mounted = false;
+    clear();
+  });
+
+  return { element, target, start, refresh: place, clear };
+}
+
 /** Present a resolved banner. BannerLayout supplies configuration and placement automatically. */
 export const Banner = defineComponent({
   name: "VPBanner",
@@ -43,134 +238,99 @@ export const Banner = defineComponent({
     banner: { type: Object as PropType<ResolvedBanner>, required: true },
   },
   setup(props, { slots }) {
-    const element = ref<HTMLElement>();
-    const target = ref<HTMLElement>();
-    let dispose: (() => void) | undefined;
-    let mounted = false;
-    let generation = 0;
+    const dismissed = ref(false);
+    const dismissalReady = ref(!props.banner.dismissible);
+    let clientMounted = false;
+    const placement = useBannerPlacement(
+      () => props.banner.position,
+      () => !dismissed.value,
+    );
 
-    async function place() {
-      const current = ++generation;
-      target.value = undefined;
-      await nextTick();
-      dispose?.();
-      dispose = undefined;
-      if (!mounted || current !== generation) return;
-      const root = element.value;
-      const layout = root?.closest<HTMLElement>(".Layout");
-      if (!root || !layout) return;
-      const { position } = props.banner;
-      let host: HTMLElement | undefined;
-      if (position === "nav-top" || position === "nav-bottom") {
-        const nav = layout.querySelector(".VPNavBar");
-        if (!nav) return;
-        host = document.createElement("div");
-        host.className = "VPBannerHost";
-        if (position === "nav-top") nav.before(host);
-        else nav.after(host);
-      } else if (position === "content-bottom" && layout.querySelector(".VPHome")) {
-        // The default theme has no slot after home Markdown content.
-        host = document.createElement("div");
-        host.className = "VPBannerHost";
-        layout.querySelector("#VPContent")?.append(host);
+    function loadDismissal() {
+      const { banner } = props;
+      dismissed.value = false;
+      if (!banner.dismissible) return;
+      try {
+        const storage = banner.dismissalStorage ?? "local";
+        dismissed.value = getDismissalStorage(storage).getItem(getDismissalKey(banner.id)) === "1";
+      } catch (error) {
+        warnDismissalFailure("read", banner, error);
       }
-      target.value = host;
-      const oldHeight = layout.style.getPropertyValue("--vp-banner-height");
-      const oldPosition = layout.getAttribute("data-vp-banner-position");
-      const oldTop = layout.style.getPropertyValue("--vp-layout-top-height");
-      const oldNav = layout.style.getPropertyValue("--vp-nav-height");
-      const baseTop =
-        getComputedStyle(layout).getPropertyValue("--vp-layout-top-height").trim() || "0px";
-      const baseNav = getComputedStyle(layout).getPropertyValue("--vp-nav-height").trim() || "64px";
-      const oldBaseNav = layout.style.getPropertyValue("--vp-banner-nav-height");
-      layout.style.setProperty("--vp-banner-nav-height", baseNav);
-      layout.setAttribute("data-vp-banner-position", position);
-      function measure() {
-        if (!element.value) return;
-        const height = `${element.value.getBoundingClientRect().height}px`;
-        layout!.style.setProperty("--vp-banner-height", height);
-        if (position === "page-top") {
-          layout!.style.setProperty("--vp-layout-top-height", `calc(${baseTop} + ${height})`);
-        }
-        if (position === "nav-top" || position === "nav-bottom") {
-          layout!.style.setProperty("--vp-nav-height", `calc(${baseNav} + ${height})`);
-        }
+    }
+
+    function dismiss() {
+      const { banner } = props;
+      if (!banner.dismissible) return;
+      try {
+        getDismissalStorage(banner.dismissalStorage ?? "local").setItem(
+          getDismissalKey(banner.id),
+          "1",
+        );
+      } catch (error) {
+        warnDismissalFailure("write", banner, error);
       }
-      const observer = new ResizeObserver(measure);
-      dispose = () => {
-        observer.disconnect();
-        host?.remove();
-        if (oldPosition === null) layout.removeAttribute("data-vp-banner-position");
-        else layout.setAttribute("data-vp-banner-position", oldPosition);
-        for (const [property, value] of [
-          ["--vp-banner-height", oldHeight],
-          ["--vp-layout-top-height", oldTop],
-          ["--vp-nav-height", oldNav],
-        ]) {
-          if (value) layout.style.setProperty(property, value);
-          else layout.style.removeProperty(property);
-        }
-        if (oldBaseNav) layout.style.setProperty("--vp-banner-nav-height", oldBaseNav);
-        else layout.style.removeProperty("--vp-banner-nav-height");
-      };
-      await nextTick();
-      if (mounted && current === generation && element.value) {
-        observer.observe(element.value, { box: "border-box" });
-        measure();
+      dismissed.value = true;
+      placement.clear();
+    }
+
+    async function initializeDismissal() {
+      loadDismissal();
+      try {
+        await placement.start();
+      } finally {
+        dismissalReady.value = true;
+      }
+    }
+
+    async function refreshDismissal() {
+      dismissalReady.value = !props.banner.dismissible;
+      loadDismissal();
+      try {
+        await placement.refresh();
+      } finally {
+        dismissalReady.value = true;
       }
     }
 
     onMounted(() => {
-      mounted = true;
-      void place();
+      clientMounted = true;
+      void initializeDismissal();
     });
     watch(
-      () => props.banner.position,
-      () => {
-        if (mounted) void place();
+      () =>
+        [
+          props.banner.position,
+          props.banner.id,
+          props.banner.dismissible,
+          props.banner.dismissalStorage,
+        ] as const,
+      (current, previous) => {
+        if (!clientMounted) return;
+        const dismissalChanged =
+          current[1] !== previous[1] || current[2] !== previous[2] || current[3] !== previous[3];
+        if (dismissalChanged) {
+          void refreshDismissal();
+        } else if (current[0] !== previous[0]) {
+          void placement.refresh();
+        }
       },
       { flush: "post" },
     );
-    onBeforeUnmount(() => {
-      mounted = false;
-      generation++;
-      dispose?.();
-    });
-
     return () => {
       const { banner } = props;
-      const icon = renderIcon(banner, slots.icon);
-      const color =
-        banner.color === "information"
-          ? "note"
-          : banner.color === "vendor"
-            ? "important"
-            : banner.color;
-      const text = [
-        banner.label ? h("strong", { class: "label" }, `${banner.label}: `) : undefined,
-        h("span", { class: "message" }, banner.message),
-      ];
-      const content = h(
+      const wrapper = h(
         "div",
         {
-          class: ["content", color, banner.variant, banner.position],
-          role: banner.role === "status" ? "status" : undefined,
-          "data-banner-id": banner.id,
+          ref: placement.element,
+          class: "VPBanner",
+          "data-dismissal-pending": banner.dismissible && !dismissalReady.value ? "" : undefined,
         },
-        [
-          icon ? h("span", { class: "icon" }, icon) : undefined,
-          banner.role === "alert" ? h("span", { role: "alert" }, text) : text,
-          banner.link
-            ? h(
-                VPLink,
-                { class: "link", href: banner.link.href, target: banner.link.target },
-                () => banner.link!.text,
-              )
-            : undefined,
-        ],
+        renderBannerContent(banner, slots.icon, dismiss),
       );
-      const wrapper = h("div", { ref: element, class: "VPBanner" }, content);
-      return target.value ? h(Teleport, { to: target.value }, wrapper) : wrapper;
+      if (dismissed.value) return null;
+      return placement.target.value
+        ? h(Teleport, { to: placement.target.value }, wrapper)
+        : wrapper;
     };
   },
 });

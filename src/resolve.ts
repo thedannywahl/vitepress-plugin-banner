@@ -94,6 +94,33 @@ function validateLink(link: unknown): void {
   validateUrl(link.href, "link.href");
 }
 
+function validateDismissal(rule: Record<string, unknown>): void {
+  if (rule.dismissible !== undefined && typeof rule.dismissible !== "boolean") {
+    fail("dismissible must be boolean.");
+  }
+  if (
+    rule.dismissalStorage !== undefined &&
+    rule.dismissalStorage !== "local" &&
+    rule.dismissalStorage !== "session"
+  ) {
+    fail("dismissalStorage must be local or session.");
+  }
+  if (
+    rule.dismissLabel !== undefined &&
+    (typeof rule.dismissLabel !== "string" || !rule.dismissLabel.trim())
+  ) {
+    fail("dismissLabel must be a nonempty string.");
+  }
+}
+
+function resolveDismissal(rule: BannerRule) {
+  return {
+    dismissible: rule.dismissible ?? false,
+    dismissalStorage: rule.dismissalStorage ?? "local",
+    dismissLabel: rule.dismissLabel ?? "Dismiss announcement",
+  };
+}
+
 /** Normalize URL paths, including index and .html spellings, without stripping locale prefixes. */
 export function normalizePath(path: string, base = "/"): string {
   let result = decodeURI(path.split("#")[0].split("?")[0]);
@@ -116,6 +143,7 @@ function validate(rule: unknown, partial = false): asserts rule is BannerRule {
   if (rule.enabled !== undefined && typeof rule.enabled !== "boolean") {
     fail("enabled must be boolean.");
   }
+  validateDismissal(rule);
   if (
     rule.position !== undefined &&
     (typeof rule.position !== "string" || !positions.has(rule.position))
@@ -216,6 +244,7 @@ export function resolveBanner(
   }
   return {
     ...result,
+    ...resolveDismissal(result),
     position,
     color: result.color ?? "default",
     variant: result.variant ?? "soft",
