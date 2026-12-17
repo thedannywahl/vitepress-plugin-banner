@@ -303,12 +303,11 @@ in the 22.x line, or 24.11.0 or later, for Vite+ hooks and native TypeScript con
 
 ```sh
 vp install
-vpr build
-vpr check
-vp test
-vpr test:browser
+vpr ready
 ```
 
+- `vpr ready` runs the build, then check and unit tests, then browser tests for pre-release validation.
+- `vpr check` and `vpr test` build the package before running their checks.
 - `vpr check` runs formatting, linting, and type checking.
 - `vpr lint:cssdoc` checks CSS and cssdoc comments with ESLint.
 - `vp test` and `vpr test:browser` run vitest and playwright tests on the banner.

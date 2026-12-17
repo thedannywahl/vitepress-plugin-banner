@@ -6,9 +6,19 @@ export default defineConfig({
     tasks: {
       build: "vp pack && vp exec tsc --noEmit",
       dev: "vp pack --watch",
-      test: "vp test",
+      test: {
+        dependsOn: ["build"],
+        command: "vp test",
+      },
       "test:browser": "vpx tests/browser.mts",
-      check: "vp check && vp run lint:json && vp run lint:markdown && vp run lint:cssdoc",
+      check: {
+        dependsOn: ["build"],
+        command: "vp check && vp run lint:json && vp run lint:markdown && vp run lint:cssdoc",
+      },
+      ready: {
+        dependsOn: ["check", "test"],
+        command: "vp run test:browser",
+      },
       "lint:cssdoc":
         'vp exec eslint --flag unstable_native_nodejs_ts_config --config eslint.config.mts --max-warnings 0 "src/**/*.css"',
       "lint:json":
