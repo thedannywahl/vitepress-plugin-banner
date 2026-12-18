@@ -2,6 +2,13 @@
 
 Notable changes to this project are documented here.
 
+## 1.1.1
+
+### Changed
+
+- Navbar-positioned banners follow the navbar's responsive background and backdrop states.
+- The main navbar divider moves below `nav-bottom` banners, preserving the sidebar divider.
+
 ## 1.1.0
 
 ### Added

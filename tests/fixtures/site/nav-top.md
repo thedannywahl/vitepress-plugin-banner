@@ -7,3 +7,7 @@ banner:
 # Navigation top
 
 The banner sits inside the navigation.
+
+## Anchor target
+
+Content below a heading.

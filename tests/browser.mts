@@ -215,6 +215,103 @@ try {
       }
     }
   }
+  for (const width of [390, 960, 1279, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [route, position, home] of [
+      ["/fr/", "nav-bottom", true],
+      ["/nav-top-home", "nav-top", true],
+      ["/guide", "nav-bottom", false],
+      ["/nav-top", "nav-top", false],
+    ] as const) {
+      await page.goto(`${origin}${route}`);
+      await page.locator(`.VPBannerHost .content.${position}`).waitFor();
+      if (!home) await page.locator(".VPNavBar.has-local-nav").waitFor();
+      await page.addStyleTag({
+        content: `
+          *, *::before, *::after { transition: none !important; }
+          :root {
+            --vp-nav-bg-color: rgba(1, 2, 3, 0.6);
+            --vp-nav-home-bg-color: rgba(4, 5, 6, 0.7);
+            --vp-nav-backdrop-filter: blur(7px);
+            --vp-nav-divider-color: rgb(7, 8, 9);
+            --vp-c-divider: rgb(10, 11, 12);
+          }
+          body { min-height: 2400px; }
+        `,
+      });
+      for (const state of home ? ["top", "scrolled"] : ["top"]) {
+        await page.evaluate((scroll) => {
+          window.scrollTo(0, scroll ? 300 : 0);
+        }, state === "scrolled");
+        await page.waitForFunction(
+          (scrolled) => document.querySelector(".VPNavBar")!.classList.contains("top") !== scrolled,
+          state === "scrolled",
+        );
+        for (const open of width === 390 && state === "top" ? [false, true] : [false]) {
+          if (open) await page.locator(".VPNavBarHamburger").click();
+          const result = await page.evaluate(() => {
+            const nav = document.querySelector<HTMLElement>(".VPNavBar")!;
+            const banner = document.querySelector<HTMLElement>(".VPBannerHost > .VPBanner")!;
+            const content = banner.querySelector<HTMLElement>(".content")!;
+            const clone = nav.cloneNode(true);
+            if (!(clone instanceof HTMLElement)) throw new TypeError("Expected navbar clone");
+            clone.style.cssText = "position: absolute; visibility: hidden; pointer-events: none";
+            document.body.append(clone);
+            const navSurface = getComputedStyle(nav, "::before");
+            const bannerSurface = getComputedStyle(banner);
+            const divider = getComputedStyle(nav.querySelector(".divider-line")!).backgroundColor;
+            const nativeDivider = getComputedStyle(
+              clone.querySelector(".divider-line")!,
+            ).backgroundColor;
+            const sidebarDivider = getComputedStyle(
+              nav.querySelector(".divider")!,
+              "::before",
+            ).backgroundColor;
+            const nativeSidebarDivider = getComputedStyle(
+              clone.querySelector(".divider")!,
+              "::before",
+            ).backgroundColor;
+            const styles = {
+              navBackground: navSurface.backgroundColor,
+              navBackdrop: navSurface.backdropFilter,
+              bannerBackground: bannerSurface.backgroundColor,
+              bannerBackdrop: bannerSurface.backdropFilter,
+              bannerBorder: getComputedStyle(content).borderBottomColor,
+              divider,
+              nativeDivider,
+              sidebarDivider,
+              nativeSidebarDivider,
+              hasSidebar: nav.classList.contains("has-sidebar"),
+              screenOpen: nav.classList.contains("screen-open"),
+            };
+            clone.remove();
+            return styles;
+          });
+          const label = `${width} ${route} ${state} menu=${open}`;
+          assert.equal(result.screenOpen, open, `${label}: menu state`);
+          assert.equal(result.bannerBackground, result.navBackground, `${label}: background`);
+          assert.equal(result.bannerBackdrop, result.navBackdrop, `${label}: backdrop filter`);
+          assert.equal(
+            result.divider,
+            position === "nav-bottom" ? "rgba(0, 0, 0, 0)" : result.nativeDivider,
+            `${label}: navbar divider`,
+          );
+          if (position === "nav-bottom") {
+            assert.equal(result.bannerBorder, result.nativeDivider, `${label}: banner divider`);
+          }
+          if (result.hasSidebar) {
+            assert.equal(result.sidebarDivider, result.nativeSidebarDivider, `${label}: sidebar`);
+            assert.equal(
+              result.sidebarDivider,
+              "rgb(10, 11, 12)",
+              `${label}: sidebar divider color`,
+            );
+          }
+          if (open) await page.locator(".VPNavBarHamburger").click();
+        }
+      }
+    }
+  }
   await page.goto(`${origin}/page`);
   const dismissButton = page.getByRole("button", { name: "Dismiss announcement" });
   await dismissButton.waitFor();
@@ -310,8 +407,13 @@ try {
     await page.waitForFunction(() =>
       document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
     );
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+    });
+    await page.waitForFunction(() => document.querySelector(".VPNavBar.top"));
     await page.addStyleTag({
       content: `
+        *, *::before, *::after { transition: none !important; }
         :root { --vp-nav-bg-color: rgb(1, 2, 3); --vp-nav-home-bg-color: rgb(4, 5, 6); }
         .dark { --vp-nav-bg-color: rgb(11, 12, 13); --vp-nav-home-bg-color: rgb(14, 15, 16); }
       `,
@@ -359,6 +461,16 @@ try {
   await page.locator(".VPBanner").waitFor({ state: "detached" });
   assert.equal(await page.locator(".VPBanner").count(), 0);
   assert.equal(await page.locator(".VPBannerHost").count(), 0);
+  await page.addStyleTag({
+    content: "* { transition: none !important; } :root { --vp-nav-divider-color: rgb(7, 8, 9); }",
+  });
+  assert.equal(
+    await page
+      .locator(".VPNavBar .divider-line")
+      .evaluate((element) => getComputedStyle(element).backgroundColor),
+    "rgb(7, 8, 9)",
+    "The navbar divider must return after navigating to a page without a banner",
+  );
   await page.getByRole("link", { name: "French", exact: true }).click();
   await page.waitForURL("**/fr/");
   await page.getByText("Un message traduit", { exact: false }).waitFor();

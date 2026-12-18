@@ -283,7 +283,10 @@ html.dark .VPBanner > .content[data-banner-id="release-news"] {
 `.VPBanner` wraps `.content` at every position. The content has simple color,
 variant, and position classes, so selectors such as `.VPBanner > .content.page-top` work.
 Children use `.icon`, `.label`, `.message`, and `.link`.
-The wrapper uses `--vp-nav-home-bg-color` on home layouts and `--vp-nav-bg-color`
+Navbar-positioned wrappers follow the navbar's background and backdrop across
+responsive, home, scroll, and menu states. A `nav-bottom` banner moves the main
+navbar divider to its bottom edge while preserving the sidebar divider. Other
+wrappers use `--vp-nav-home-bg-color` on home layouts and `--vp-nav-bg-color`
 on other layouts.
 
 ## Icons
