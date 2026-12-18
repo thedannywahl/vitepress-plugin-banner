@@ -77,9 +77,9 @@ afterEach(() => {
   for (const wrapper of wrappers.splice(0)) wrapper.unmount();
   observers.length = 0;
   document.body.replaceChildren();
+  vi.restoreAllMocks();
   globalThis.localStorage.clear();
   globalThis.sessionStorage.clear();
-  vi.restoreAllMocks();
 });
 
 const banner: ResolvedBanner = {
@@ -226,12 +226,21 @@ test("uses sessionStorage when selected for the banner", async () => {
 test("warns when persistence fails but still dismisses in memory and cleans up", async () => {
   const current = data();
   current.theme.value.banner.rules = [{ ...banner, dismissible: true }];
-  const getItem = vi.spyOn(globalThis.localStorage, "getItem").mockImplementation(() => {
+  const getItem = vi.fn<Storage["getItem"]>(() => {
     throw new DOMException("Blocked", "SecurityError");
   });
-  const setItem = vi.spyOn(globalThis.localStorage, "setItem").mockImplementation(() => {
+  const setItem = vi.fn<Storage["setItem"]>(() => {
     throw new DOMException("Blocked", "SecurityError");
   });
+  const storage: Storage = {
+    length: 0,
+    clear: vi.fn<Storage["clear"]>(),
+    getItem,
+    key: vi.fn<Storage["key"]>(() => null),
+    removeItem: vi.fn<Storage["removeItem"]>(),
+    setItem,
+  };
+  const storageGetter = vi.spyOn(globalThis, "localStorage", "get").mockReturnValue(storage);
   const warnings: unknown[][] = [];
   const warning = vi.spyOn(console, "warn").mockImplementation((...args) => {
     warnings.push(args);
@@ -257,6 +266,11 @@ test("warns when persistence fails but still dismisses in memory and cleans up",
   );
   expect(document.querySelector(".VPBanner")).toBeNull();
   expect(document.querySelector(".VPBannerHost")).toBeNull();
+
+  storageGetter.mockRestore();
+  globalThis.localStorage.setItem("storage-restored", "value");
+
+  expect(globalThis.localStorage.getItem("storage-restored")).toBe("value");
 });
 
 test("forwards the optional scoped icon slot before the label and updates it with the banner", async () => {
