@@ -5,8 +5,8 @@
  * @element div
  * @remarks — The direct .content child carries one color, variant, and position class and
  *   a data-banner-id attribute. The information and vendor colors render as .note and
- *   .important, respectively. The wrapper uses the VitePress navigation background,
- *   or its home-page counterpart on home layouts.
+ *   .important, respectively. Navbar wrappers follow the VitePress navbar surface;
+ *   other wrappers use the navigation background or its home-page counterpart.
  * @remarks usage - The banner layout loads its stylesheet automatically. Set the three public
  *   --vp-banner-* overrides on .VPBanner or on .content[data-banner-id="release"].
  *   Other --vp-banner-* properties are internal calculations and layout measurements,
@@ -64,6 +64,9 @@
  * @token --vp-banner-color — Internal selected semantic palette color.
  * @token --vp-banner-height — Internal measured banner height used for page-bottom layout offsets.
  * @token --vp-banner-nav-height — Internal original navbar height used when a banner is next to the navbar.
+ * @token --vp-banner-nav-background — Internal navbar banner background for the current navbar state.
+ * @token --vp-banner-nav-backdrop-filter — Internal navbar banner backdrop filter for the current navbar state.
+ * @token --vp-banner-nav-divider-color — Internal nav-bottom divider color for the current navbar state.
  * @token --vp-c-default-1 — VitePress default solid palette color.
  * @token --vp-c-default-soft — VitePress default soft palette background.
  * @token --vp-c-brand-1 — VitePress brand solid palette color.
@@ -87,6 +90,8 @@
  * @token --vp-c-divider — VitePress banner border color.
  * @token --vp-nav-bg-color — VitePress navigation background for the outer wrapper.
  * @token --vp-nav-home-bg-color — VitePress home navigation background for the outer wrapper.
+ * @token --vp-nav-backdrop-filter — VitePress navigation backdrop filter.
+ * @token --vp-nav-divider-color — VitePress navigation divider color.
  * @token --vp-sidebar-width — VitePress sidebar width used to align the optional navbar host.
  * @token --vp-layout-max-width — VitePress maximum layout width used to align the host on wide screens.
  * @token --vp-z-index-nav — VitePress navbar stacking level; fixed banners sit one level above it.
@@ -165,6 +170,58 @@
       margin-inline-start: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width));
     }
   }
+}
+
+:is(.VPNavBar + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar)) {
+  --vp-banner-nav-background: var(--vp-nav-bg-color);
+  --vp-banner-nav-backdrop-filter: var(--vp-nav-backdrop-filter);
+  --vp-banner-nav-divider-color: transparent;
+}
+
+:is(.VPNavBar.home + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.home)) {
+  --vp-banner-nav-background: transparent;
+}
+
+:is(.VPNavBar:not(.home) + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar:not(.home))) {
+  --vp-banner-nav-divider-color: var(--vp-nav-divider-color);
+}
+
+@media (min-width: 60rem) {
+  :is(.VPNavBar.home + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.home)) {
+    --vp-banner-nav-background: var(--vp-nav-bg-color);
+  }
+
+  :is(.VPNavBar.home.top + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.home.top)) {
+    --vp-banner-nav-background: var(--vp-nav-home-bg-color);
+    --vp-banner-nav-backdrop-filter: none;
+  }
+
+  :is(.VPNavBar:not(.home.top) + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar:not(.home.top))) {
+    --vp-banner-nav-divider-color: var(--vp-nav-divider-color);
+  }
+}
+
+:is(.VPNavBar.screen-open + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.screen-open)) {
+  --vp-banner-nav-background: var(--vp-nav-bg-color);
+  --vp-banner-nav-divider-color: var(--vp-c-divider);
+}
+
+@media (60rem <= width < 80rem) {
+  :is(.VPNavBar.has-local-nav + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.has-local-nav)) {
+    --vp-banner-nav-background: transparent;
+    --vp-banner-nav-backdrop-filter: none;
+  }
+}
+
+:is(.VPNavBar + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar)) > .VPBanner {
+  background-color: var(--vp-banner-nav-background);
+  /* eslint-disable-next-line css/use-baseline -- Match the VitePress navbar surface. */
+  backdrop-filter: var(--vp-banner-nav-backdrop-filter);
+  transition: background-color 0.25s;
+}
+
+:is(.VPNavBar.screen-open + .VPBannerHost, .VPBannerHost:has(+ .VPNavBar.screen-open)) > .VPBanner {
+  transition: none;
 }
 
 @scope (.VPBanner) {
@@ -349,6 +406,16 @@
 }
 
 .Layout {
+  &[data-vp-banner-position="nav-bottom"] {
+    .VPNavBar:has(+ .VPBannerHost > .VPBanner:not([data-dismissal-pending])) .divider-line {
+      background-color: transparent;
+    }
+
+    .VPBannerHost > .VPBanner > .content.nav-bottom {
+      border-bottom-color: var(--vp-banner-nav-divider-color);
+    }
+  }
+
   &[data-vp-banner-position="page-bottom"] {
     padding-block-end: var(--vp-banner-height, 0px);
 
