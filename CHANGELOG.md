@@ -2,6 +2,12 @@
 
 Notable changes to this project are documented here.
 
+## 1.1.5
+
+### Changed
+
+- Render banner labels with a neutral `<span>` instead of `<strong>`.
+
 ## 1.1.4
 
 ### Fixed
