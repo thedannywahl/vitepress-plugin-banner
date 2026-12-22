@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>VitePress Banner — Announcements that fit your docs.</title>
+  <desc>Accessible, localized announcement banners for the VitePress default theme.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FCF2E4"/>
+      <stop offset="1" stop-color="#F7E7CF"/>
+    </linearGradient>
+    <pattern id="banners" width="320" height="144" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#855F02" stroke-width="2" opacity=".5">
+        <path d="M20 17h214l-15 19 15 19H20zM86 89h214l-15 19 15 19H86z"/>
+        <circle cx="42" cy="36" r="5"/>
+        <circle cx="108" cy="108" r="5"/>
+        <path d="M60 32h94M60 40h64M126 104h94M126 112h64" stroke-linecap="round"/>
+      </g>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="black"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="pattern-mask" maskUnits="userSpaceOnUse" x="300" y="10" width="900" height="620">
+      <rect x="300" y="10" width="900" height="620" fill="url(#fade)"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <rect x="300" y="10" width="900" height="620" fill="url(#banners)" mask="url(#pattern-mask)"/>
+  <rect width="1200" height="10" fill="#855F02"/>
+  <rect x="96" y="160" width="124" height="124" rx="26" fill="#855F02"/>
+  <g fill="none" stroke="#FCF2E4" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path d="M119 196h76l-11 25 11 25h-76z"/>
+    <circle cx="134" cy="221" r="5" fill="#FCF2E4" stroke="none"/>
+    <path d="M148 215h20M148 227h28"/>
+  </g>
+  <g font-family="Arial, sans-serif">
+    <text x="250" y="250" fill="#1C1200" font-size="82" font-weight="700" letter-spacing="-2">VitePress Banner</text>
+    <text x="100" y="376" fill="#735200" font-size="48" font-weight="700">Announcements that fit your docs.</text>
+    <text x="100" y="435" fill="#443918" font-size="29">Accessible, localized banners for VitePress.</text>
+    <text x="100" y="556" fill="#1C1200" font-size="24">iywahl.com/vitepress-plugin-banner</text>
+  </g>
+</svg>
