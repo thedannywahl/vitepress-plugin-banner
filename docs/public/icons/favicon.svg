@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="124" viewBox="96 160 124 124">
+  <title>VitePress Banner</title>
+  <style>
+    :root {
+      --tile: #855F02;
+      --glyph: #FCF2E4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tile: #E0A300;
+        --glyph: #1C1200;
+      }
+    }
+  </style>
+  <rect x="96" y="160" width="124" height="124" rx="26" fill="var(--tile)"/>
+  <g fill="none" stroke="var(--glyph)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path d="M119 196h76l-11 25 11 25h-76z"/>
+    <circle cx="134" cy="221" r="5" fill="var(--glyph)" stroke="none"/>
+    <path d="M148 215h20M148 227h28"/>
+  </g>
+</svg>

@@ -5,6 +5,30 @@ import { expect, test } from "vite-plus/test";
 
 import site from "../docs/.vitepress/config";
 
+test.each(["light", "dark"] as const)(
+  "extracts the %s header logo from the social artwork",
+  (mode) => {
+    const logo: unknown = site.themeConfig?.logo;
+    if (typeof logo !== "object" || logo === null || !("light" in logo) || !("dark" in logo)) {
+      throw new Error("Missing theme-aware header logo");
+    }
+    const source = logo[mode];
+    if (typeof source !== "string") throw new TypeError("Missing header logo path");
+    const parseSvg = (file: string) =>
+      new DOMParser().parseFromString(readFileSync(file, "utf8"), "image/svg+xml");
+    const original = parseSvg(path.resolve(`docs/public/social/banner-${mode}.svg`));
+    const icon = parseSvg(path.resolve("docs/public", source.slice(1)));
+    const tile = original.querySelector("rect[rx]");
+    if (!tile) throw new Error("Missing social artwork icon");
+
+    expect(icon.documentElement.getAttribute("viewBox")).toBe(
+      ["x", "y", "width", "height"].map((attribute) => tile.getAttribute(attribute)).join(" "),
+    );
+    expect(icon.querySelector("rect")?.isEqualNode(tile)).toBe(true);
+    expect(icon.querySelector("g")?.isEqualNode(tile.nextElementSibling)).toBe(true);
+  },
+);
+
 test("points social metadata to the published PNG with matching dimensions", () => {
   const meta = (key: string) =>
     site.head?.find(
