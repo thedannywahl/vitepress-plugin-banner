@@ -8,8 +8,22 @@ export default defineConfig({
       dev: "vp pack --watch",
       "dev:site": {
         dependsOn: ["build"],
+        command: "vp exec vitepress dev docs",
+      },
+      "docs:dev": {
+        dependsOn: ["build"],
+        command: "vp exec vitepress dev docs",
+      },
+      "dev:fixture": {
+        dependsOn: ["build"],
         command: "vp exec vitepress dev tests/fixtures/site",
       },
+      "docs:build": {
+        dependsOn: ["build"],
+        command:
+          "vp exec vue-tsc --noEmit && vp exec vue-tsc --noEmit -p docs/tsconfig.json && vp exec vitepress build docs",
+      },
+      "docs:preview": "vp exec vitepress preview docs",
       test: {
         dependsOn: ["build"],
         command: "vp test",

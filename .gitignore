@@ -12,3 +12,5 @@ dist
 !.env.example
 .vitest/
 tests/fixtures/site/.vitepress/cache/
+docs/.vitepress/cache/
+docs/.vitepress/.temp/

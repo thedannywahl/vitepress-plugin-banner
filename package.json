@@ -51,6 +51,10 @@
     "@eslint/css": "catalog:",
     "@eslint/json": "catalog:",
     "@eslint/markdown": "catalog:",
+    "@pantoken/css": "^0.5.0",
+    "@pantoken/plugin-prune-custom-props": "^0.1.6",
+    "@pantoken/tokens": "^0.9.0",
+    "@pantoken/vitepress": "^0.3.1",
     "@types/node": "catalog:",
     "@vue/test-utils": "catalog:",
     "eslint": "catalog:",
@@ -60,10 +64,12 @@
     "happy-dom": "catalog:",
     "markdownlint-cli2": "catalog:",
     "playwright": "catalog:",
+    "postcss": "^8.5.35",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitepress": "catalog:",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-tsc": "^3.2.5"
   },
   "peerDependencies": {
     "vitepress": "catalog:peer",
