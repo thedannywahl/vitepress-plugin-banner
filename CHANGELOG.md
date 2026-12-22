@@ -2,6 +2,12 @@
 
 Notable changes to this project are documented here.
 
+## 1.1.4
+
+### Fixed
+
+- Correct homepage URL in package.json
+
 ## 1.1.3
 
 ### Added
