@@ -1,6 +1,4 @@
-/* cssdoc-expect-error surface-not-found(modifier, part) - .message is a public DOM part without its own CSS rule. */
-/** @part .message — The main announcement message container.
- * @component VPBanner - A theme-aware announcement banner for the VitePress default theme.
+/** @component VPBanner - A theme-aware announcement banner for the VitePress default theme.
  * @selector .VPBanner
  * @element div
  * @remarks — The direct .content child carries one color, variant, and position class and
@@ -35,7 +33,7 @@
  * @part .dismiss — Optional keyboard-accessible close button; it remains outside alert text.
  * @slot icon — Optional Vue icon slot, or an image or icon from the banner configuration.
  * @slot label — Label text from the banner configuration, not a Vue slot.
- * @slot message — Message text from the banner configuration, not a Vue slot.
+ * @slot message — Message text from the banner configuration, rendered in .message; not a Vue slot.
  * @slot link — Link text from the banner configuration, not a Vue slot.
  * @modifier .default — Default palette; solid uses the theme's primary text color.
  * @modifier .brand — VitePress brand palette.
