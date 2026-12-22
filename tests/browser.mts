@@ -100,6 +100,8 @@ try {
         const nav = document.querySelector(".VPNavBar")!;
         const sidebar = document.querySelector(".VPSidebar");
         const layout = document.querySelector(".Layout")!;
+        const divider = nav.querySelector(".divider")!;
+        const sidebarDivider = getComputedStyle(divider, "::before");
         const bannerPosition = layout.getAttribute("data-vp-banner-position")!;
         const rect = banner.getBoundingClientRect();
         const wrapper = banner.parentElement!;
@@ -122,9 +124,16 @@ try {
           right: rect.right,
           navHost: banner.closest(".VPBannerHost")?.parentElement?.classList.contains("VPNav"),
           sidebarRight: sidebar?.getBoundingClientRect().right,
+          sidebarTop: sidebar?.getBoundingClientRect().top,
           sidebarBottom: sidebar?.getBoundingClientRect().bottom,
           sidebarPadding: sidebar ? getComputedStyle(sidebar).paddingTop : undefined,
           sidebarNavTop: document.querySelector(".VPSidebar .nav")?.getBoundingClientRect().top,
+          sidebarDividerTop:
+            divider.getBoundingClientRect().top +
+            (sidebarDivider.transform === "none"
+              ? 0
+              : new DOMMatrixReadOnly(sidebarDivider.transform).m42),
+          titleTop: nav.querySelector(".VPNavBarTitle .title")?.getBoundingClientRect().top,
           titleBottom: nav.querySelector(".VPNavBarTitle .title")?.getBoundingClientRect().bottom,
           hasSidebar: nav.classList.contains("has-sidebar"),
           navTop: nav.getBoundingClientRect().top,
@@ -185,8 +194,22 @@ try {
             Math.abs(result.sidebarNavTop - result.titleBottom) < 1,
             `${width} ${route}: sidebar navigation must start below the title: ${JSON.stringify(result)}`,
           );
+          assert.ok(result.titleTop !== undefined && result.sidebarTop !== undefined);
+          assert.ok(
+            Math.abs(result.titleTop - result.sidebarTop) < 1,
+            `${width} ${route}: sidebar title must stay at the top: ${JSON.stringify(result)}`,
+          );
+          assert.ok(
+            Math.abs(result.sidebarDividerTop - result.titleBottom) < 1,
+            `${width} ${route}: sidebar divider must stay below the title: ${JSON.stringify(result)}`,
+          );
         } else {
           assert.ok(Math.abs(result.left) < 1, JSON.stringify(result));
+          assert.ok(result.titleTop !== undefined);
+          assert.ok(
+            Math.abs(result.titleTop - result.navTop) < 1,
+            `${width} ${route}: title must remain in the navbar: ${JSON.stringify(result)}`,
+          );
           if (width < 960 && result.hasSidebar) {
             assert.equal(
               result.sidebarPadding,
@@ -258,6 +281,93 @@ try {
     Math.abs(resizedSidebar.navTop - resizedSidebar.titleBottom) < 1,
     "Increasing a nav-bottom banner's height must not move the sidebar navigation",
   );
+  await page.goto(`${origin}/nav-top`);
+  await page.locator(".VPBannerHost .content.nav-top").waitFor();
+  const originalNavTopHeight = await page
+    .locator(".VPBannerHost > .VPBanner")
+    .evaluate((element) => element.getBoundingClientRect().height);
+  await page.addStyleTag({
+    content: `
+      .Layout { --vp-c-divider: rgb(10, 11, 12); }
+      .VPBannerHost > .VPBanner { padding-block: 20px; }
+      .VPSidebar .nav { min-height: 1800px; }
+    `,
+  });
+  await page.waitForFunction((originalHeight) => {
+    const { height } = document.querySelector(".VPBannerHost > .VPBanner")!.getBoundingClientRect();
+    const measured = document
+      .querySelector<HTMLElement>(".Layout")!
+      .style.getPropertyValue("--vp-banner-height");
+    return height >= originalHeight + 40 && measured === `${height}px`;
+  }, originalNavTopHeight);
+  const navTopSidebar = await page.evaluate(() => {
+    const sidebar = document.querySelector<HTMLElement>(".VPSidebar")!;
+    const curtain = getComputedStyle(sidebar.querySelector(".curtain")!);
+    const title = document.querySelector(".VPNavBarTitle .title")!.getBoundingClientRect();
+    return {
+      sidebarTop: sidebar.getBoundingClientRect().top,
+      sidebarNavTop: sidebar.querySelector(".nav")!.getBoundingClientRect().top,
+      padding: getComputedStyle(sidebar).paddingTop,
+      curtainHeight: curtain.height,
+      curtainTop: curtain.top,
+      curtainMargin: curtain.marginTop,
+      titleTop: title.top,
+      titleBottom: title.bottom,
+      dividerX: sidebar.getBoundingClientRect().left + 50,
+    };
+  });
+  assert.ok(Math.abs(navTopSidebar.titleTop - navTopSidebar.sidebarTop) < 1);
+  assert.ok(Math.abs(navTopSidebar.sidebarNavTop - navTopSidebar.titleBottom) < 1);
+  assert.equal(navTopSidebar.curtainHeight, navTopSidebar.padding);
+  assert.equal(navTopSidebar.curtainTop, `-${navTopSidebar.padding}`);
+  assert.equal(navTopSidebar.curtainMargin, `-${navTopSidebar.padding}`);
+  const dividerImage = await page.screenshot({
+    clip: { x: navTopSidebar.dividerX, y: navTopSidebar.titleBottom, width: 1, height: 1 },
+  });
+  const dividerPixel = await page.evaluate(async (image) => {
+    const element = document.createElement("img");
+    element.src = `data:image/png;base64,${image}`;
+    await element.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas context unavailable");
+    context.drawImage(element, 0, 0);
+    return [...context.getImageData(0, 0, 1, 1).data];
+  }, dividerImage.toString("base64"));
+  assert.deepEqual(
+    dividerPixel,
+    [10, 11, 12, 255],
+    "Sidebar divider must be visibly below the title",
+  );
+  await page.locator(".VPSidebar").evaluate((sidebar) => {
+    sidebar.scrollTop = 100;
+  });
+  const scrolledSidebar = await page.evaluate(() => {
+    const sidebar = document.querySelector<HTMLElement>(".VPSidebar")!;
+    const sidebarRect = sidebar.getBoundingClientRect();
+    const curtain = sidebar.querySelector(".curtain")!;
+    const curtainRect = curtain.getBoundingClientRect();
+    return {
+      scrollTop: sidebar.scrollTop,
+      sidebarTop: sidebarRect.top,
+      curtainTop: curtainRect.top,
+      covered:
+        document.elementFromPoint(
+          sidebarRect.left + 5,
+          sidebarRect.top + curtainRect.height / 2,
+        ) === curtain,
+    };
+  });
+  assert.ok(scrolledSidebar.scrollTop > 0, "The sidebar must be scrollable");
+  assert.ok(Math.abs(scrolledSidebar.curtainTop - scrolledSidebar.sidebarTop) < 1);
+  assert.ok(scrolledSidebar.covered, "The curtain must cover scrolling items behind the title");
+  const titleLink = page.locator(".VPNavBarTitle .title");
+  await titleLink.focus();
+  assert.equal(await titleLink.evaluate((element) => document.activeElement === element), true);
+  await titleLink.click();
+  await page.waitForURL(`${origin}/`);
   await page.goto(`${origin}/guide`);
   for (const [label, position] of [
     ["Page top", "page-top"],

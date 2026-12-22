@@ -7,7 +7,7 @@ banner:
 
 # Nav top
 
-The banner sits immediately above the navigation bar and respects the desktop sidebar.
+The banner sits immediately above the navigation bar without shifting the desktop sidebar logo or items.
 
 ```yaml
 banner:

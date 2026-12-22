@@ -190,7 +190,7 @@ technologies your site supports.
 
 - `page-top`: fixed at the top of the viewport, adjusting VitePress's layout-top offset.
 - `page-bottom`: fixed at the bottom of the viewport, reserving room below the page.
-- `nav-top`: inside the navigation, directly above the navbar, respecting the sidebar.
+- `nav-top`: inside the navigation, directly above the navbar, without shifting the desktop sidebar logo or items.
 - `nav-bottom`: inside the navigation, directly beneath the navbar, respecting the sidebar.
 - `content-top`: before the page's main content.
 - `content-bottom`: after the page's main content.
