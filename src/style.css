@@ -52,6 +52,7 @@
  * @modifier .page-bottom — Fixed at the bottom of the viewport, with space reserved below the page.
  * @modifier [data-vp-banner-position="nav-top"] {@as nav-top} {@interaction} — Placed immediately above the navbar.
  * @modifier [data-vp-banner-position="nav-bottom"] {@as nav-bottom} {@interaction} — Placed immediately below the navbar.
+ * @modifier .content.nav-bottom — Navbar-bottom content surface with a divider along its bottom edge.
  * @modifier [data-dismissal-pending] — Hidden until client-side dismissal state and placement are ready.
  * @modifier .content-top — Placed before page content with trailing spacing.
  * @modifier .content-bottom — Placed after page content with leading spacing.
