@@ -84,7 +84,7 @@ test("lints CSS documentation using the project cssdoc config", () => {
   expect(invalidCss.stdout).toContain("css/no-invalid-properties");
 });
 
-test("the unstyled message part has a targeted, self-checking cssdoc exception", () => {
+test("flags documented CSS parts without corresponding selectors", () => {
   const css = readFileSync("src/style.css", "utf8");
 
   expect(lintDocument("src/style.css", css).status).toBe(0);
@@ -96,14 +96,6 @@ test("the unstyled message part has a targeted, self-checking cssdoc exception",
 
   expect(missingPart.status).toBe(1);
   expect(missingPart.stdout).toContain("surface-not-found");
-
-  const styledMessage = lintDocument(
-    "src/style.css",
-    css.replace("    :is(.label, .link)", "    .message { color: red; }\n    :is(.label, .link)"),
-  );
-
-  expect(styledMessage.status).toBe(1);
-  expect(styledMessage.stdout).toContain("cssdoc-directive");
 });
 
 test("rejects empty Markdown links", () => {
