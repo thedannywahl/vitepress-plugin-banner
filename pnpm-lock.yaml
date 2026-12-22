@@ -190,8 +190,8 @@ catalogs:
       specifier: ^21.3.0
       version: 21.3.0
     '@cssdoc/eslint-plugin':
-      specifier: ^1.0.0
-      version: 1.0.0
+      specifier: ^2.0.0-beta.1
+      version: 2.0.0-beta.1
     '@e18e/eslint-plugin':
       specifier: ^0.8.1
       version: 0.8.1
@@ -259,7 +259,7 @@ importers:
         version: 21.3.0
       '@cssdoc/eslint-plugin':
         specifier: 'catalog:'
-        version: 1.0.0(@eslint/css@2.0.1)(eslint@10.17.0(jiti@2.7.0))
+        version: 2.0.0-beta.1(@babel/parser@7.29.21)(@eslint/css@2.0.1)(eslint@10.17.0(jiti@2.7.0))
       '@e18e/eslint-plugin':
         specifier: 'catalog:'
         version: 0.8.1(eslint@10.17.0(jiti@2.7.0))(oxlint@1.98.0(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.66.1)(typescript@6.0.3)))
@@ -433,25 +433,37 @@ packages:
     resolution: {integrity: sha512-yi7WlxTPq/SzXDCAKAo5IaaacwUh7qiWyosGKbnBrSUIs3gh/ygQ4kV1AQ7OoVDQBF9qmwGxpfvyEosws9abKQ==}
     engines: {node: '>=22'}
 
-  '@cssdoc/config@1.0.0':
-    resolution: {integrity: sha512-pEZCDFIRIRVl7+938NANNZ3PBbIj/hAOP5U6LwOd+8Zuu+ZQTd+JpJHCNQzERYmxu1YmbzX9Lfh0cXoSowHmTQ==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/config@2.0.0-beta.1':
+    resolution: {integrity: sha512-ZAbPhM4SAM9qTKGLMq4bKH3S7dqnoSG7zUInM2cT4go97VnFe7TEcxbHumY9szXeWRhde41WanV4rB9ouSlxQA==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/core@1.0.0':
-    resolution: {integrity: sha512-76FHlBU0mzvVzP2TMqTKIuaddGRX5xi2dzKDODxSj+akb/Gb/F/BrLI1e3hDQPyLVWmESidow/gOOXc6c85hDg==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/core@2.0.0-beta.1':
+    resolution: {integrity: sha512-uJoDuc/yfnseE68h/pUven5C8FrS3qzGS3tC0D7MDzFQMv3QYrDmeaD7ZH5SjpP41JcHUst2eBvVf5gxJJKrqg==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/dialects@1.0.0':
-    resolution: {integrity: sha512-P4ZcIAqGMK1mvN5QyYGf7O8zGxeuYtvwDNN1P08wkiW5SpJxxxnzkjim1A/jnrkuT+TtSJn6MYRXYwKNJwGx+A==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/dialects@2.0.0-beta.1':
+    resolution: {integrity: sha512-6FfcOGFoJto2UU66X9nhdvJA+SxmuPRAFpvWX1o8TWndHwxABPZ7D62AZ/JKZGyDvcaDU8Jru1Usb7tVxQBFhw==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/embedded@1.0.0':
-    resolution: {integrity: sha512-BXsPufpLQCbpKxtAUeXos70AF0HEFlpdKHD6GgrBee4ZDEjBUtWQ/DLXuripTUEKWv0IU/DZo+8OLyxX4w6ZZQ==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/embedded-estree@2.0.0-beta.1':
+    resolution: {integrity: sha512-8VW3EWytyaLg+ftcrJzXSnepCWG7Lez7i6sp4s6Y8dbwOwJj66gQtRFx7vKAxcbe1OdhkTDsD+fYbKan9v299g==}
+    engines: {node: '>=26.15.1'}
+    peerDependencies:
+      '@babel/parser': ^7.29.17
+      oxc-parser: ^0.161.0
+    peerDependenciesMeta:
+      '@babel/parser':
+        optional: true
+      oxc-parser:
+        optional: true
 
-  '@cssdoc/eslint-plugin@1.0.0':
-    resolution: {integrity: sha512-LEmsN0IATyUqf5MIdQc17eDSihX/DtQLye6Yys7wXCHZcBavz4HWONqbaBtucQi63BNzWOfccmvNWL4LVxIryQ==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/embedded@2.0.0-beta.1':
+    resolution: {integrity: sha512-9quj0NBHqMlcYq1iRWeIwo1NZNQhDZVZjk6bT1TLTOmi6vq5r6Pe+PFJhvNgnso2pFLiMMzPsqzG05P6J69EAg==}
+    engines: {node: '>=26.15.1'}
+
+  '@cssdoc/eslint-plugin@2.0.0-beta.1':
+    resolution: {integrity: sha512-ik5MI3ww5or4MlO33h8r7JAQd18x1M+yQ7nzaXAy/uQpSZU+uf6yuRdfi38L7NOpLdps6+9VSvJzp4WoJTLE3w==}
+    engines: {node: '>=26.15.1'}
     peerDependencies:
       '@eslint/css': ^2.0.1
       '@html-eslint/parser': ^0.69.0
@@ -462,29 +474,29 @@ packages:
       '@html-eslint/parser':
         optional: true
 
-  '@cssdoc/index@1.0.0':
-    resolution: {integrity: sha512-6rN3CyYGSS8RrPz1kSqm5QlYNKG73vLMOTWPwqAkNFkwN+DLHlti/D0uZIHvsIpRrY+H8JAnK2ZHgZCXbU8l1Q==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/index@2.0.0-beta.1':
+    resolution: {integrity: sha512-u/Jv2FLyHd/h2//koxMSZwE13hiLImiLnzr1Or18XAs+TTwR5txlSCMUX3rEe7iPFAr46KY8DLDDVkGfNYtlLA==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/lint-core@1.0.0':
-    resolution: {integrity: sha512-82kJD8ZnaIevcoz1rQ9ZRPJ2us4ZSMB0gh6hBH9FMirrWiCTbbInCf/qHOb1eJXiKgeiQnuWkYj3eYkRWRyVoA==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/lint-core@2.0.0-beta.1':
+    resolution: {integrity: sha512-frhSbL8nfgxu2iz+8G9QYLmhMDvvbRDX2+5Deho/+f4I9ZAbmvs6PU+m1Z8W+9lhwezUMfgC9w6dr+VbhKLixg==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/providers@1.0.0':
-    resolution: {integrity: sha512-5Pf6bsDGO+Pnfoj7j7ZnLsBO4x9xpAs+vh9uaeZ86dM8owbye+xUGm1U+okrROXFR91W+oKOaknGuJV5tod/Uw==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/providers@2.0.0-beta.1':
+    resolution: {integrity: sha512-+9I1CX/qw58RUOSNGBn3F6lKqhX2o9Vyg/4F29x766nYMUM3e8l5tZhKof+3kV7gxw9TcIxlwv3Au16xZOYcQg==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/regex@1.0.0':
-    resolution: {integrity: sha512-Ln610J4+WbU4k6plxsXfnY+hlBOpOzlhGsKnkL9znBfT9jPAcuW5QLFSMh/2lUkoNz7jhp94xB4te6lNH31Mkw==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/regex@2.0.0-beta.1':
+    resolution: {integrity: sha512-/8/pw4PV7LCCRywi5dY97mLpU1212ErVJvICNDo6eSqP9PNZeOQ4cRri/D8ROVeenVRbFdirZpXyjzjimUuA/Q==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/rules@1.0.0':
-    resolution: {integrity: sha512-gjsGhqXsdswGRGD63RizWAwhtW/kDgqpzQa3hubqKOIesTxNLkdXLXoDlGf0i9PEmWQqPYiHomR4od6Rwy7Wyg==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/rules@2.0.0-beta.1':
+    resolution: {integrity: sha512-AzIkR49qqKBlhUQBs4R/Rsu3h7D1258MyTpSdlY1HkfbyjsJOhmIQeUnBEXy7WNk5TTn595otp79UICWmbCFiA==}
+    engines: {node: '>=26.15.1'}
 
-  '@cssdoc/spec@1.0.0':
-    resolution: {integrity: sha512-keWCH32+qI49Jr+RQIXoKouYSyf+lRurqhm9sLSxXEFStYKhCHG6xFH/TQpl/SND/WFNsWYYzv0MCne0V8wg+g==}
-    engines: {node: '>=26.0.0'}
+  '@cssdoc/spec@2.0.0-beta.1':
+    resolution: {integrity: sha512-KRGT4Tds2iHtXeGj/O6ctGOwQyxkJWxK1iY1hs0sCYPleqQ9Wi24BN8y7I2HRLT35NTZTM238VhuVFlokrIl2A==}
+    engines: {node: '>=26.15.1'}
 
   '@docsearch/css@4.7.1':
     resolution: {integrity: sha512-AsMPnbNmVLDNjhtgfq4ZRskNvWR8vuK6riEegHp3kjBFtxbmTWPzZ5s1FJ04SGr2D0ZXglueUNISsV2sDgV6Jw==}
@@ -3007,27 +3019,28 @@ snapshots:
 
   '@conventional-changelog/template@1.4.2': {}
 
-  '@cssdoc/config@1.0.0':
+  '@cssdoc/config@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/dialects': 1.0.0
-      '@cssdoc/embedded': 1.0.0
-      '@cssdoc/index': 1.0.0
-      '@cssdoc/providers': 1.0.0
-      '@cssdoc/regex': 1.0.0
-      '@cssdoc/rules': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/dialects': 2.0.0-beta.1
+      '@cssdoc/embedded': 2.0.0-beta.1
+      '@cssdoc/index': 2.0.0-beta.1
+      '@cssdoc/providers': 2.0.0-beta.1
+      '@cssdoc/regex': 2.0.0-beta.1
+      '@cssdoc/rules': 2.0.0-beta.1
       ajv: 8.20.0
       arktype: 3.0.11
+      ignore: 7.0.18
       jsonc-parser: 3.3.1
       postcss: 8.5.35
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/core@1.0.0':
+  '@cssdoc/core@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/regex': 1.0.0
-      '@cssdoc/rules': 1.0.0
-      '@cssdoc/spec': 1.0.0
+      '@cssdoc/regex': 2.0.0-beta.1
+      '@cssdoc/rules': 2.0.0-beta.1
+      '@cssdoc/spec': 2.0.0-beta.1
       arktype: 3.0.11
       css-tree: 3.2.1
       mdast-util-from-markdown: 2.1.0
@@ -3035,70 +3048,82 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/dialects@1.0.0':
+  '@cssdoc/dialects@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/regex': 1.0.0
+      '@cssdoc/regex': 2.0.0-beta.1
       postcss: 8.5.35
       postcss-less: 8.1.0(postcss@8.5.35)
       postcss-scss: 4.0.9(postcss@8.5.35)
 
-  '@cssdoc/embedded@1.0.0':
+  '@cssdoc/embedded-estree@2.0.0-beta.1(@babel/parser@7.29.21)':
     dependencies:
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/dialects': 1.0.0
-      '@cssdoc/lint-core': 1.0.0
-      '@cssdoc/regex': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/embedded': 2.0.0-beta.1
+    optionalDependencies:
+      '@babel/parser': 7.29.21
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/eslint-plugin@1.0.0(@eslint/css@2.0.1)(eslint@10.17.0(jiti@2.7.0))':
+  '@cssdoc/embedded@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/config': 1.0.0
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/embedded': 1.0.0
-      '@cssdoc/index': 1.0.0
-      '@cssdoc/lint-core': 1.0.0
-      '@cssdoc/providers': 1.0.0
-      '@cssdoc/regex': 1.0.0
-      '@cssdoc/rules': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/dialects': 2.0.0-beta.1
+      '@cssdoc/lint-core': 2.0.0-beta.1
+      '@cssdoc/regex': 2.0.0-beta.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@cssdoc/eslint-plugin@2.0.0-beta.1(@babel/parser@7.29.21)(@eslint/css@2.0.1)(eslint@10.17.0(jiti@2.7.0))':
+    dependencies:
+      '@cssdoc/config': 2.0.0-beta.1
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/embedded': 2.0.0-beta.1
+      '@cssdoc/embedded-estree': 2.0.0-beta.1(@babel/parser@7.29.21)
+      '@cssdoc/index': 2.0.0-beta.1
+      '@cssdoc/lint-core': 2.0.0-beta.1
+      '@cssdoc/providers': 2.0.0-beta.1
+      '@cssdoc/regex': 2.0.0-beta.1
+      '@cssdoc/rules': 2.0.0-beta.1
       eslint: 10.17.0(jiti@2.7.0)
     optionalDependencies:
       '@eslint/css': 2.0.1
     transitivePeerDependencies:
+      - '@babel/parser'
+      - oxc-parser
       - supports-color
 
-  '@cssdoc/index@1.0.0':
+  '@cssdoc/index@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/regex': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/regex': 2.0.0-beta.1
       postcss: 8.5.35
       postcss-value-parser: 4.2.0
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/lint-core@1.0.0':
+  '@cssdoc/lint-core@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/index': 1.0.0
-      '@cssdoc/providers': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/index': 2.0.0-beta.1
+      '@cssdoc/providers': 2.0.0-beta.1
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/providers@1.0.0':
+  '@cssdoc/providers@2.0.0-beta.1':
     dependencies:
-      '@cssdoc/core': 1.0.0
-      '@cssdoc/index': 1.0.0
-      '@cssdoc/regex': 1.0.0
-      '@cssdoc/spec': 1.0.0
+      '@cssdoc/core': 2.0.0-beta.1
+      '@cssdoc/index': 2.0.0-beta.1
+      '@cssdoc/regex': 2.0.0-beta.1
+      '@cssdoc/spec': 2.0.0-beta.1
       css-tree: 3.2.1
     transitivePeerDependencies:
       - supports-color
 
-  '@cssdoc/regex@1.0.0': {}
+  '@cssdoc/regex@2.0.0-beta.1': {}
 
-  '@cssdoc/rules@1.0.0': {}
+  '@cssdoc/rules@2.0.0-beta.1': {}
 
-  '@cssdoc/spec@1.0.0': {}
+  '@cssdoc/spec@2.0.0-beta.1': {}
 
   '@docsearch/css@4.7.1': {}
 
