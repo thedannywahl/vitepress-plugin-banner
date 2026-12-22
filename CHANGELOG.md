@@ -2,6 +2,21 @@
 
 Notable changes to this project are documented here.
 
+## 1.1.2
+
+### Added
+
+- Dev-site guides and sidebar links for all six banner positions.
+
+### Fixed
+
+- Navbar-positioned banners no longer add unwanted spacing above desktop sidebar items.
+- `nav-top` banners no longer shift the desktop sidebar logo or its separator.
+
+### Changed
+
+- Updated CSS documentation and refreshed development dependencies.
+
 ## 1.1.1
 
 ### Changed
