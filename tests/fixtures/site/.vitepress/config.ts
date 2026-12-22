@@ -37,7 +37,20 @@ export default defineConfig<BannerThemeConfig>({
       { text: "Empty", link: "/empty" },
       { text: "French", link: "/fr/" },
     ],
-    sidebar: [{ text: "Guide", link: "/guide" }],
+    sidebar: [
+      { text: "Guide", link: "/guide" },
+      {
+        text: "Banner positions",
+        items: [
+          { text: "Page top", link: "/positions/page-top" },
+          { text: "Page bottom", link: "/positions/page-bottom" },
+          { text: "Nav top", link: "/positions/nav-top" },
+          { text: "Nav bottom", link: "/positions/nav-bottom" },
+          { text: "Content top", link: "/positions/content-top" },
+          { text: "Content bottom", link: "/positions/content-bottom" },
+        ],
+      },
+    ],
     banner: {
       rules: [
         {

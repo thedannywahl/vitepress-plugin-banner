@@ -258,6 +258,25 @@ try {
     Math.abs(resizedSidebar.navTop - resizedSidebar.titleBottom) < 1,
     "Increasing a nav-bottom banner's height must not move the sidebar navigation",
   );
+  await page.goto(`${origin}/guide`);
+  for (const [label, position] of [
+    ["Page top", "page-top"],
+    ["Page bottom", "page-bottom"],
+    ["Nav top", "nav-top"],
+    ["Nav bottom", "nav-bottom"],
+    ["Content top", "content-top"],
+    ["Content bottom", "content-bottom"],
+  ] as const) {
+    await page.locator(".VPSidebar").getByRole("link", { name: label, exact: true }).click();
+    await page.waitForURL(`**/positions/${position}`);
+    await page.locator(`.VPBanner > .content.${position}`).waitFor();
+    assert.equal(await page.locator(".VPBanner").count(), 1, `${position}: expected one banner`);
+    assert.equal(
+      await page.locator(".Layout").getAttribute("data-vp-banner-position"),
+      position,
+      `${position}: expected matching position`,
+    );
+  }
   for (const width of [390, 960, 1279, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [route, position, home] of [
