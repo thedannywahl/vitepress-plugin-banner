@@ -415,6 +415,12 @@
     .VPBannerHost > .VPBanner > .content.nav-bottom {
       border-bottom-color: var(--vp-banner-nav-divider-color);
     }
+
+    @media (min-width: 60rem) {
+      .VPSidebar {
+        padding-top: var(--vp-banner-nav-height);
+      }
+    }
   }
 
   &[data-vp-banner-position="page-bottom"] {

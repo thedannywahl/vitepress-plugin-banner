@@ -72,7 +72,7 @@ try {
       errors.push(message.text());
     }
   });
-  for (const width of [390, 1200, 1600]) {
+  for (const width of [390, 959, 960, 1200, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [route, position] of [
       ["/", "page-top"],
@@ -89,10 +89,16 @@ try {
       await page.waitForFunction(() =>
         document.querySelector(".Layout")?.hasAttribute("data-vp-banner-position"),
       );
+      await page.waitForFunction(() =>
+        document
+          .querySelector<HTMLElement>(".Layout")
+          ?.style.getPropertyValue("--vp-banner-height"),
+      );
       await page.evaluate(() => document.fonts.ready);
       const result = await page.evaluate(() => {
         const banner = document.querySelector(".VPBanner > .content")!;
         const nav = document.querySelector(".VPNavBar")!;
+        const sidebar = document.querySelector(".VPSidebar");
         const layout = document.querySelector(".Layout")!;
         const bannerPosition = layout.getAttribute("data-vp-banner-position")!;
         const rect = banner.getBoundingClientRect();
@@ -115,8 +121,11 @@ try {
           left: rect.left,
           right: rect.right,
           navHost: banner.closest(".VPBannerHost")?.parentElement?.classList.contains("VPNav"),
-          sidebarRight: document.querySelector(".VPSidebar")?.getBoundingClientRect().right,
-          sidebarBottom: document.querySelector(".VPSidebar")?.getBoundingClientRect().bottom,
+          sidebarRight: sidebar?.getBoundingClientRect().right,
+          sidebarBottom: sidebar?.getBoundingClientRect().bottom,
+          sidebarPadding: sidebar ? getComputedStyle(sidebar).paddingTop : undefined,
+          sidebarNavTop: document.querySelector(".VPSidebar .nav")?.getBoundingClientRect().top,
+          titleBottom: nav.querySelector(".VPNavBarTitle .title")?.getBoundingClientRect().bottom,
           hasSidebar: nav.classList.contains("has-sidebar"),
           navTop: nav.getBoundingClientRect().top,
           navBottom: nav.getBoundingClientRect().bottom,
@@ -171,8 +180,20 @@ try {
           assert.ok(result.sidebarRight !== undefined, "Expected sidebar");
           assert.ok(Math.abs(result.left - result.sidebarRight) < 1, JSON.stringify(result));
           assert.ok(Math.abs(result.right - width) < 1, JSON.stringify(result));
+          assert.ok(result.sidebarNavTop !== undefined && result.titleBottom !== undefined);
+          assert.ok(
+            Math.abs(result.sidebarNavTop - result.titleBottom) < 1,
+            `${width} ${route}: sidebar navigation must start below the title: ${JSON.stringify(result)}`,
+          );
         } else {
           assert.ok(Math.abs(result.left) < 1, JSON.stringify(result));
+          if (width < 960 && result.hasSidebar) {
+            assert.equal(
+              result.sidebarPadding,
+              "32px",
+              `${width} ${route}: mobile sidebar padding`,
+            );
+          }
         }
       }
       if (position === "page-bottom") {
@@ -215,6 +236,28 @@ try {
       }
     }
   }
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(`${origin}/guide`);
+  await page.locator(".VPBannerHost .content.nav-bottom").waitFor();
+  const originalNavBannerHeight = await page
+    .locator(".VPBannerHost > .VPBanner")
+    .evaluate((element) => element.getBoundingClientRect().height);
+  await page.addStyleTag({ content: ".VPBannerHost > .VPBanner { padding-block: 20px; }" });
+  await page.waitForFunction((originalHeight) => {
+    const { height } = document.querySelector(".VPBannerHost > .VPBanner")!.getBoundingClientRect();
+    const measured = document
+      .querySelector<HTMLElement>(".Layout")!
+      .style.getPropertyValue("--vp-banner-height");
+    return height >= originalHeight + 40 && measured === `${height}px`;
+  }, originalNavBannerHeight);
+  const resizedSidebar = await page.evaluate(() => ({
+    navTop: document.querySelector(".VPSidebar .nav")!.getBoundingClientRect().top,
+    titleBottom: document.querySelector(".VPNavBarTitle .title")!.getBoundingClientRect().bottom,
+  }));
+  assert.ok(
+    Math.abs(resizedSidebar.navTop - resizedSidebar.titleBottom) < 1,
+    "Increasing a nav-bottom banner's height must not move the sidebar navigation",
+  );
   for (const width of [390, 960, 1279, 1280, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [route, position, home] of [
@@ -461,6 +504,14 @@ try {
   await page.locator(".VPBanner").waitFor({ state: "detached" });
   assert.equal(await page.locator(".VPBanner").count(), 0);
   assert.equal(await page.locator(".VPBannerHost").count(), 0);
+  const restoredSidebar = await page.evaluate(() => ({
+    navTop: document.querySelector(".VPSidebar .nav")!.getBoundingClientRect().top,
+    titleBottom: document.querySelector(".VPNavBarTitle .title")!.getBoundingClientRect().bottom,
+  }));
+  assert.ok(
+    Math.abs(restoredSidebar.navTop - restoredSidebar.titleBottom) < 1,
+    "The sidebar must return to its normal padding after the banner is removed",
+  );
   await page.addStyleTag({
     content: "* { transition: none !important; } :root { --vp-nav-divider-color: rgb(7, 8, 9); }",
   });
