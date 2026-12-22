@@ -6,6 +6,8 @@ page via frontmatter.
 
 See [CHANGELOG.md](./CHANGELOG.md) for release history.
 
+Browse the [documentation and live playground](https://iywahl.com/vitepress-plugin-banner/).
+
 ![An example vitepress banner underneath the navbar](https://raw.githubusercontent.com/thedannywahl/vitepress-plugin-banner/refs/heads/main/screenshot.png)
 
 Customize with six layout positions, a variety of colors, and configurable icons, labels, and links.
@@ -20,10 +22,10 @@ In `.vitepress/config.ts`, register the Vite integration so the banner and its
 VitePress theme imports pass through the SSR build:
 
 ```ts
-import { defineConfigWithTheme } from "vitepress";
+import { defineConfig } from "vitepress";
 import { banner, type BannerThemeConfig } from "vitepress-plugin-banner";
 
-export default defineConfigWithTheme<BannerThemeConfig>({
+export default defineConfig<BannerThemeConfig>({
   vite: { plugins: [banner()] },
   themeConfig: {
     banner: {
@@ -341,6 +343,20 @@ vpr ready
 - `vpr check` runs formatting, linting, and type checking.
 - `vpr lint:cssdoc` checks CSS and cssdoc comments with ESLint.
 - `vp test` and `vpr test:browser` run vitest and playwright tests on the banner.
-- `vp run dev:site` builds the package and starts a VitePress dev server for `tests/fixtures/site` so you can manually preview and test the plugin. `vp run dev` watches the package build.
+- `vpr docs:dev` builds the package and starts the documentation and live playground. `vp run dev:site` remains available with the same behavior.
+- `vp run dev:fixture` starts the browser-test fixture for manual plugin testing.
+- `vp run docs:build` builds the package, type-checks Vue components, and produces the static site in `docs/.vitepress/dist`. `vp run docs:preview` serves that build.
+- `vp run dev` watches the package build; run it alongside the site to develop plugin changes.
 - The Vite+ `commit-msg` hook checks commit messages against Conventional Commits,
   for example `feat: add banner` or `fix(icon): handle paths`.
+
+### Documentation deployment
+
+The site uses VitePress 2.0.0-alpha.21 and this repository's built package, rather
+than a separately installed npm release. Its Pantoken VitePress theme uses `honey`.
+
+GitHub Pages is configured for GitHub Actions. The documentation workflow builds
+pull requests without deploying; pushes to `main` and manual runs build and
+deploy `docs/.vitepress/dist`. The `/vitepress-plugin-banner/` base supports the
+project URL, which inherits the account's `iywahl.com` Pages domain. A first
+deployment requires these changes to be pushed to GitHub.
