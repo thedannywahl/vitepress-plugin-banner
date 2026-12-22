@@ -10,7 +10,7 @@
     "vitepress",
     "vitepress-plugin"
   ],
-  "homepage": "https://github.com/thedannywahl/vitepress-plugin-banner#readme",
+  "homepage": "https://iywahl.com/vitepress-plugin-banner/",
   "bugs": {
     "url": "https://github.com/thedannywahl/vitepress-plugin-banner/issues"
   },
@@ -71,7 +71,7 @@
     "vite-plus": "catalog:",
     "vitepress": "catalog:",
     "vue": "catalog:",
-    "vue-tsc": "^3.2.5"
+    "vue-tsc": "^3.4.4"
   },
   "peerDependencies": {
     "vitepress": "catalog:peer",
