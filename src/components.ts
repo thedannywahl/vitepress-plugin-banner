@@ -49,7 +49,7 @@ function renderBannerContent(
         ? "important"
         : banner.color;
   const text = [
-    banner.label ? h("strong", { class: "label" }, `${banner.label}: `) : undefined,
+    banner.label ? h("span", { class: "label" }, `${banner.label}: `) : undefined,
     h("span", { class: "message" }, banner.message),
   ];
   const dismissButton = banner.dismissible

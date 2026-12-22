@@ -34,12 +34,12 @@ describe("playground DOM reference", () => {
     const banner = document.createElement("div");
     banner.className = "VPBanner";
     banner.innerHTML =
-      '<!--teleport--><div class="content" data-banner-id="notice"><img src="/notice.svg"><strong>News: </strong>Read more<svg viewBox="0 0 24 24"><path d="M1 2"></path></svg></div>';
+      '<!--teleport--><div class="content" data-banner-id="notice"><img src="/notice.svg"><span class="label">News: </span>Read more<svg viewBox="0 0 24 24"><path d="M1 2"></path></svg></div>';
 
     expect(formatBannerDom(banner)).toBe(`<div class="VPBanner">
   <div class="content" data-banner-id="notice">
     <img src="/notice.svg">
-    <strong>News: </strong>
+    <span class="label">News: </span>
     Read more
     <svg viewBox="0 0 24 24">
       <path d="M1 2"></path>

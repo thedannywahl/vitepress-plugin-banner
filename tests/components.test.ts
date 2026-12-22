@@ -130,6 +130,7 @@ test("places below the navbar, measures wrapping, escapes text, and cleans up", 
 
   expect(rendered.parentElement?.className).toBe("VPBanner");
   expect(rendered.classList.contains("nav-bottom")).toBe(true);
+  expect(rendered.querySelector(".label")?.tagName).toBe("SPAN");
   expect(rendered.textContent).toContain("<script>not HTML</script>");
   expect(rendered.querySelector("script")).toBeNull();
   expect(rendered.querySelector(".icon")).toBeNull();

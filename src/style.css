@@ -106,7 +106,7 @@
  * ```html
  * <div class="VPBanner">
  *   <div class="content brand soft content-top" role="status" data-banner-id="release">
- *     <strong class="label">News: </strong>
+ *     <span class="label">News: </span>
  *     <span class="message">A new release is available.</span>
  *     <a class="link" href="/releases">Read more</a>
  *     <button class="dismiss" type="button" aria-label="Dismiss announcement">
