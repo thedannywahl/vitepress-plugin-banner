@@ -2,6 +2,23 @@
 
 Notable changes to this project are documented here.
 
+## 1.1.3
+
+### Added
+
+- Dedicated documentation site with guides, configuration reference, accessibility guidance, and GitHub Pages deployment.
+- Interactive banner playground with editable IDs, dismissal controls, copyable configuration, and live CSS customization alongside a syntax-highlighted DOM reference.
+
+### Changed
+
+- Moved detailed usage documentation from the README to the documentation site.
+- Added documentation build, preview, and type-checking workflows; the original test fixture is available through `vp run dev:fixture`.
+
+### Fixed
+
+- Vue component module resolution and type checking in the documentation theme.
+- Playground action-button states, dismissal handling for edited IDs, and the missing example icon.
+
 ## 1.1.2
 
 ### Added
